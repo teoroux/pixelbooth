@@ -5,60 +5,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixelbooth – le photobooth qui imprime un ticket photo</title>
 <meta name="description" content="Pixelbooth : un photobooth fait par un photographe. Vrai appareil photo, flash, ticket imprimé avec QR code pour récupérer sa photo en haute qualité.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#0e0e10; --card:#18181c; --line:#2a2a30; --txt:#f2f0ea; --mut:#a09d94; --acc:#ffd23f;
-  }
+  :root{--bg:#000;--txt:#fff;--mut:#b8b8b8;--line:rgba(255,255,255,.9);
+    --head:"Anton","Impact","Arial Narrow",sans-serif;--mono:"Space Mono","Courier New",monospace}
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
-  .wrap{max-width:980px;margin:0 auto;padding:0 22px}
+  body{background:var(--bg);color:var(--txt);font:15px/1.6 var(--mono)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+  /* encadré blanc, texte en défonce */
+  .box{background:var(--txt);color:var(--bg);padding:.05em .14em 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  h1,h2,h3,.logo,nav a,.btn,.wordmark{font-family:var(--head);font-weight:400;text-transform:uppercase}
   header{padding:22px 0;display:flex;justify-content:space-between;align-items:center}
-  .logo{font-family:"Courier New",monospace;font-weight:700;letter-spacing:.12em;font-size:20px}
-  .logo span{color:var(--acc)}
-  nav a{color:var(--mut);text-decoration:none;margin-left:20px;font-size:15px}
-  nav a:hover{color:var(--txt)}
+  .logo{font-size:28px;line-height:1;letter-spacing:.01em}
+  nav a{color:var(--txt);text-decoration:none;margin-left:26px;font-size:20px;letter-spacing:.02em}
+  nav a:hover{background:var(--txt);color:var(--bg)}
+
   /* ---------- HERO : spirale de tickets ---------- */
-  .hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;
-    background:radial-gradient(120% 80% at 50% 38%,#1d1c22 0%,#121215 55%,var(--bg) 100%)}
+  .hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;
+    background:radial-gradient(110% 80% at 50% 38%,#161616 0%,#050505 60%,#000 100%)}
   .hero-top{position:absolute;inset:0 0 auto 0;z-index:40}
   .spiral{position:absolute;inset:0;z-index:10;pointer-events:none}
   .tk{position:absolute;left:0;top:0;width:var(--tw,300px);aspect-ratio:2.2/1;will-change:transform,opacity;opacity:0;
-    background:#f3f1ec;border-radius:2px;box-shadow:0 18px 40px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.35)}
-  .tk img{width:100%;height:100%;object-fit:cover;display:block;border-radius:2px}
-  .hero-copy{position:absolute;left:0;right:0;bottom:calc(12vw + 10px);z-index:30}
+    background:#f3f1ec;box-shadow:0 18px 40px rgba(0,0,0,.7),0 2px 6px rgba(0,0,0,.5)}
+  .tk img{width:100%;height:100%;object-fit:cover;display:block}
+  .hero-copy{position:absolute;left:0;right:0;bottom:calc(17vw + 14px);z-index:30}
   .hero-copy .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
-  h1{font-size:clamp(24px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em;max-width:18ch;text-shadow:0 2px 20px rgba(0,0,0,.6)}
-  h1 em{font-style:normal;color:var(--acc)}
-  .lead{color:var(--mut);font-size:17px;margin:10px 0 0;max-width:46ch;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+  h1{font-size:clamp(38px,4.6vw,70px);line-height:1.14;letter-spacing:.005em;max-width:15ch}
+  .inv{background:var(--bg);padding:0 .14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  h1 .inv,h1 .box{margin-left:-.14em}
+  .lead{color:var(--txt);font-size:14px;margin:14px 0 0;max-width:46ch;text-shadow:0 2px 14px #000}
   .cta{flex-shrink:0}
-  .wordmark{position:absolute;left:50%;bottom:0;transform:translate(-50%,30%);z-index:20;white-space:nowrap;pointer-events:none;
-    font-family:"Courier New",monospace;font-weight:700;letter-spacing:-.04em;line-height:1;font-size:16.5vw;color:var(--txt)}
-  .wordmark span{color:var(--acc)}
-  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;z-index:15;pointer-events:none;
-    background:linear-gradient(to bottom,rgba(14,14,16,0),rgba(14,14,16,.92) 70%,var(--bg))}
-  .hint{position:absolute;right:22px;top:50%;z-index:30;writing-mode:vertical-rl;font:12px "Courier New",monospace;letter-spacing:.2em;color:var(--mut);opacity:.7}
-  .btn{display:inline-block;background:var(--acc);color:#111;font-weight:700;padding:14px 24px;border-radius:999px;text-decoration:none}
-  .btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);margin-left:10px}
-  section{padding:56px 0;border-top:1px solid var(--line)}
-  h2{font-size:30px;margin-bottom:10px;letter-spacing:-.01em}
-  .sub{color:var(--mut);margin-bottom:34px;max-width:60ch}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
-  .card .n{font-family:"Courier New",monospace;color:var(--acc);font-size:14px}
-  .card h3{margin:8px 0 6px;font-size:18px}
-  .card p{color:var(--mut);font-size:15px}
+  .wordmark{position:absolute;left:50%;bottom:0;transform:translate(-50%,8%);z-index:20;white-space:nowrap;pointer-events:none;
+    line-height:.86;font-size:21vw;letter-spacing:-.005em;color:var(--txt)}
+  .wordmark .box{display:inline-block;padding:.02em .05em 0}
+  .logo .box{display:inline-block;padding:.06em .12em 0}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;z-index:15;pointer-events:none;
+    background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.94) 65%,#000)}
+  .hint{position:absolute;right:22px;top:50%;z-index:30;writing-mode:vertical-rl;font:12px var(--mono);letter-spacing:.2em;color:var(--mut)}
+  .btn{display:inline-block;background:var(--txt);color:var(--bg);font-size:22px;letter-spacing:.02em;padding:12px 22px 10px;text-decoration:none;border:2px solid var(--txt)}
+  .btn:hover{background:var(--bg);color:var(--txt)}
+  .btn.ghost{background:transparent;color:var(--txt);margin-left:10px}
+  .btn.ghost:hover{background:var(--txt);color:var(--bg)}
+
+  /* ---------- sections façon ticket de caisse ---------- */
+  section{padding:80px 0 72px;border-top:2px dashed var(--line)}
+  h2{font-size:clamp(44px,8vw,112px);line-height:1.12;margin-bottom:30px}
+  .sub{color:var(--mut);margin-bottom:40px;max-width:60ch}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line)}
+  .card{border-right:2px solid var(--line);border-bottom:2px solid var(--line);padding:26px 22px 30px;transition:background .15s,color .15s}
+  .card:hover{background:var(--txt);color:var(--bg)}
+  .card:hover p{color:var(--bg)}
+  .card .n{font-family:var(--head);font-size:64px;line-height:1}
+  .card h3{margin:10px 0 8px;font-size:30px;line-height:1}
+  .card p{color:var(--mut);font-size:14px}
   .contact{text-align:center}
-  .contact p{color:var(--mut);margin:0 auto 26px;max-width:52ch}
-  footer{padding:30px 0 50px;color:var(--mut);font-size:14px;text-align:center;border-top:1px solid var(--line)}
-  @media(max-width:760px){.hero-copy{bottom:calc(12vw + 8px)}.lead{display:none}.btn{padding:12px 18px;font-size:15px}.hint{display:none}nav a{margin-left:14px;font-size:14px}nav a:first-child{display:none}}
+  .contact p{color:var(--mut);margin:0 auto 30px;max-width:52ch}
+  footer{padding:30px 0 50px;text-align:center;border-top:2px dashed var(--line);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+  footer .rule{display:block;color:var(--mut);margin-bottom:12px;overflow:hidden;white-space:nowrap}
+  @media(max-width:760px){
+    nav a{margin-left:14px;font-size:17px}nav a:first-child{display:none}
+    .hero-copy{bottom:calc(21vw + 10px)}.lead{display:none}
+    .btn{font-size:18px;padding:10px 16px 8px}.hint{display:none}
+    .wordmark{font-size:22vw}
+  }
 </style>
 </head>
 <body>
 <div class="hero">
   <div class="hero-top"><div class="wrap">
     <header>
-      <div class="logo">PIXEL<span>BOOTH</span></div>
+      <div class="logo">PIXEL <span class="box">BOOTH</span></div>
       <nav><a href="#comment">Comment ça marche</a><a href="#atouts">Atouts</a><a href="#contact">Contact</a></nav>
     </header>
   </div></div>
@@ -67,7 +86,7 @@
 
   <div class="hero-copy"><div class="wrap">
     <div>
-      <h1>Le photobooth fait par <em>un photographe</em>.</h1>
+      <h1><span class="inv">Le photobooth fait par</span> <span class="box">un photographe</span></h1>
       <p class="lead">Un vrai appareil photo, un vrai flash, un ticket imprimé sur place et un QR code pour récupérer sa photo en haute qualité.</p>
     </div>
     <div class="cta">
@@ -76,13 +95,13 @@
     </div>
   </div></div>
 
-  <div class="wordmark" aria-hidden="true">PIXEL<span>BOOTH</span></div>
+  <div class="wordmark" aria-hidden="true">PIXEL<span class="box">BOOTH</span></div>
   <div class="hint" aria-hidden="true">SCROLL ↕</div>
 </div>
 
 <div class="wrap">
   <section id="comment">
-    <h2>Comment ça marche</h2>
+    <h2>Comment ça <span class="box">marche</span></h2>
     <p class="sub">Quatre gestes, quelques secondes, aucun mode d'emploi à lire.</p>
     <div class="grid">
       <div class="card"><div class="n">01</div><h3>On touche l'écran</h3><p>Un grand écran tactile accueille les invités et les guide.</p></div>
@@ -93,7 +112,7 @@
   </section>
 
   <section id="atouts">
-    <h2>Pourquoi Pixelbooth</h2>
+    <h2>Pourquoi <span class="box">Pixelbooth</span></h2>
     <p class="sub">Un photobooth pensé comme un photographe pense une soirée.</p>
     <div class="grid">
       <div class="card"><h3>Qualité photo</h3><p>Appareil hybride, objectif et flash externe. Les peaux et les lumières sont rendues comme sur un vrai shooting.</p></div>
@@ -106,12 +125,12 @@
   </section>
 
   <section id="contact" class="contact">
-    <h2>Parlons de votre événement</h2>
+    <h2>Parlons de votre <span class="box">événement</span></h2>
     <p>Dites-moi la date, le lieu et le nombre d'invités, je vous réponds avec une proposition.</p>
     <a class="btn" href="mailto:CONTACT@EXEMPLE.FR?subject=Devis%20Pixelbooth">Écrire un message</a>
   </section>
 
-  <footer>Pixelbooth – photobooth conçu par un photographe</footer>
+  <footer><span class="rule" aria-hidden="true">* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *</span>Pixelbooth – photobooth conçu par un photographe<br>Merci de votre visite</footer>
 </div>
 <script>
 (() => {
