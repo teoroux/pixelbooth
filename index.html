@@ -18,20 +18,28 @@
   .logo span{color:var(--acc)}
   nav a{color:var(--mut);text-decoration:none;margin-left:20px;font-size:15px}
   nav a:hover{color:var(--txt)}
-  .hero{padding:64px 0 72px;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center}
-  h1{font-size:clamp(34px,6vw,58px);line-height:1.05;letter-spacing:-.02em}
+  /* ---------- HERO : spirale de tickets ---------- */
+  .hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;
+    background:radial-gradient(120% 80% at 50% 38%,#1d1c22 0%,#121215 55%,var(--bg) 100%)}
+  .hero-top{position:absolute;inset:0 0 auto 0;z-index:40}
+  .spiral{position:absolute;inset:0;z-index:10;pointer-events:none}
+  .tk{position:absolute;left:0;top:0;width:var(--tw,300px);aspect-ratio:2.2/1;will-change:transform,opacity;opacity:0;
+    background:#f3f1ec;border-radius:2px;box-shadow:0 18px 40px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.35)}
+  .tk img{width:100%;height:100%;object-fit:cover;display:block;border-radius:2px}
+  .hero-copy{position:absolute;left:0;right:0;bottom:calc(12vw + 10px);z-index:30}
+  .hero-copy .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+  h1{font-size:clamp(24px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em;max-width:18ch;text-shadow:0 2px 20px rgba(0,0,0,.6)}
   h1 em{font-style:normal;color:var(--acc)}
-  .lead{color:var(--mut);font-size:19px;margin:20px 0 30px;max-width:46ch}
+  .lead{color:var(--mut);font-size:17px;margin:10px 0 0;max-width:46ch;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+  .cta{flex-shrink:0}
+  .wordmark{position:absolute;left:50%;bottom:0;transform:translate(-50%,30%);z-index:20;white-space:nowrap;pointer-events:none;
+    font-family:"Courier New",monospace;font-weight:700;letter-spacing:-.04em;line-height:1;font-size:16.5vw;color:var(--txt)}
+  .wordmark span{color:var(--acc)}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;z-index:15;pointer-events:none;
+    background:linear-gradient(to bottom,rgba(14,14,16,0),rgba(14,14,16,.92) 70%,var(--bg))}
+  .hint{position:absolute;right:22px;top:50%;z-index:30;writing-mode:vertical-rl;font:12px "Courier New",monospace;letter-spacing:.2em;color:var(--mut);opacity:.7}
   .btn{display:inline-block;background:var(--acc);color:#111;font-weight:700;padding:14px 24px;border-radius:999px;text-decoration:none}
   .btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);margin-left:10px}
-  .ticket{background:#f6f4ee;color:#111;width:230px;margin:0 auto;padding:18px 16px 26px;font-family:"Courier New",monospace;text-align:center;
-    box-shadow:0 20px 50px rgba(0,0,0,.5);transform:rotate(3deg);
-    clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),95% 100%,90% calc(100% - 10px),85% 100%,80% calc(100% - 10px),75% 100%,70% calc(100% - 10px),65% 100%,60% calc(100% - 10px),55% 100%,50% calc(100% - 10px),45% 100%,40% calc(100% - 10px),35% 100%,30% calc(100% - 10px),25% 100%,20% calc(100% - 10px),15% 100%,10% calc(100% - 10px),5% 100%,0 calc(100% - 10px))}
-  .ticket .photo{height:150px;background:repeating-linear-gradient(45deg,#ccc 0 6px,#bbb 6px 12px);margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#555}
-  .ticket b{display:block;font-size:15px;letter-spacing:.08em}
-  .ticket small{display:block;margin:2px 0 12px;font-size:11px}
-  .qr{width:92px;height:92px;margin:0 auto;background:
-    conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/16px 16px}
   section{padding:56px 0;border-top:1px solid var(--line)}
   h2{font-size:30px;margin-bottom:10px;letter-spacing:-.01em}
   .sub{color:var(--mut);margin-bottom:34px;max-width:60ch}
@@ -43,31 +51,36 @@
   .contact{text-align:center}
   .contact p{color:var(--mut);margin:0 auto 26px;max-width:52ch}
   footer{padding:30px 0 50px;color:var(--mut);font-size:14px;text-align:center;border-top:1px solid var(--line)}
-  @media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:30px}.ticket{margin-top:10px}.btn.ghost{margin:10px 0 0}}
+  @media(max-width:760px){.hero-copy{bottom:calc(12vw + 8px)}.lead{display:none}.btn{padding:12px 18px;font-size:15px}.hint{display:none}nav a{margin-left:14px;font-size:14px}nav a:first-child{display:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="logo">PIXEL<span>BOOTH</span></div>
-    <nav><a href="#comment">Comment ça marche</a><a href="#atouts">Atouts</a><a href="#contact">Contact</a></nav>
-  </header>
+<div class="hero">
+  <div class="hero-top"><div class="wrap">
+    <header>
+      <div class="logo">PIXEL<span>BOOTH</span></div>
+      <nav><a href="#comment">Comment ça marche</a><a href="#atouts">Atouts</a><a href="#contact">Contact</a></nav>
+    </header>
+  </div></div>
 
-  <div class="hero">
+  <div class="spiral" id="spiral" aria-hidden="true"></div>
+
+  <div class="hero-copy"><div class="wrap">
     <div>
       <h1>Le photobooth fait par <em>un photographe</em>.</h1>
-      <p class="lead">Un vrai appareil photo, un vrai flash, un ticket imprimé sur place et un QR code pour récupérer sa photo en haute qualité, depuis son téléphone.</p>
+      <p class="lead">Un vrai appareil photo, un vrai flash, un ticket imprimé sur place et un QR code pour récupérer sa photo en haute qualité.</p>
+    </div>
+    <div class="cta">
       <a class="btn" href="#contact">Demander un devis</a>
       <a class="btn ghost" href="#comment">Voir le principe</a>
     </div>
-    <div class="ticket" aria-hidden="true">
-      <div class="photo">ta photo ici</div>
-      <b>LE GRAND JOUR</b>
-      <small>31.12.2026 – 23:42</small>
-      <div class="qr"></div>
-    </div>
-  </div>
+  </div></div>
 
+  <div class="wordmark" aria-hidden="true">PIXEL<span>BOOTH</span></div>
+  <div class="hint" aria-hidden="true">SCROLL ↕</div>
+</div>
+
+<div class="wrap">
   <section id="comment">
     <h2>Comment ça marche</h2>
     <p class="sub">Quatre gestes, quelques secondes, aucun mode d'emploi à lire.</p>
@@ -100,5 +113,89 @@
 
   <footer>Pixelbooth – photobooth conçu par un photographe</footer>
 </div>
+<script>
+(() => {
+  const IMGS = [1,2,3,4,5,6,7].map(n => `assets/tickets/ticket-${String(n).padStart(2,'0')}.jpg`);
+  const N = 35;            // nombre de tickets sur la spirale (les 7 photos répétées)
+  const LOOPS = 3;         // nombre de tours
+  const BASE = 0.018;      // vitesse de croisière (part de la spirale par seconde)
+  const hero = document.querySelector('.hero');
+  const box = document.getElementById('spiral');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const els = [];
+  for (let i = 0; i < N; i++) {
+    const d = document.createElement('div'); d.className = 'tk';
+    const im = new Image(); im.src = IMGS[i % IMGS.length]; im.alt = ''; im.decoding = 'async';
+    if (i >= IMGS.length) im.loading = 'lazy';
+    d.appendChild(im); box.appendChild(d);
+    els.push({ d, tilt: (Math.sin(i * 12.9898) * 43758.5453 % 1) * 8 }); // petite inclinaison fixe
+  }
+
+  let W, H, cx, cy, rx, ry, tw;
+  const layout = () => {
+    W = hero.clientWidth; H = hero.clientHeight;
+    const mobile = W < 760;
+    cx = W / 2; cy = H * (mobile ? 0.40 : 0.40);
+    rx = W * (mobile ? 0.6 : 0.42); ry = H * (mobile ? 0.34 : 0.36);
+    tw = Math.min(mobile ? 190 : 270, W * (mobile ? 0.48 : 0.2));
+    box.style.setProperty('--tw', tw + 'px');
+  };
+  layout(); addEventListener('resize', layout);
+
+  // vitesse : croisière + impulsions (molette, swipe, flèches) qui retombent doucement
+  let phase = 0, boost = reduce ? 0 : 0.9, last = performance.now(), intro = 0;
+  const t0 = performance.now();
+  const kick = v => { boost = Math.max(-1.2, Math.min(1.2, boost + v)); };
+  addEventListener('wheel', e => kick(e.deltaY * 0.0012), { passive: true });
+  let ty = null;
+  addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchmove', e => { if (ty == null) return; const y = e.touches[0].clientY; kick((ty - y) * 0.004); ty = y; }, { passive: true });
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') kick(0.25);
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') kick(-0.25);
+  });
+
+  let visible = true;
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(hero);
+
+  const TAU = Math.PI * 2;
+  const frame = () => {
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (visible) {
+      intro = Math.min(1, (now - t0) / 1600);
+      boost *= Math.pow(0.12, dt);              // amortissement
+      const speed = (reduce ? BASE * 0.3 : BASE) + boost * 0.12;
+      phase = (phase + speed * dt) % 1; if (phase < 0) phase += 1;
+      const introEase = 1 - Math.pow(1 - intro, 3);
+
+      for (let i = 0; i < N; i++) {
+        // u = 0 : bord extérieur, u = 1 : centre de la spirale
+        const u = ((i / N + phase) % 1 + 1) % 1;
+        const k = Math.pow(1 - u, 0.85);        // rayon décroissant
+        const a = -Math.PI / 2 + u * LOOPS * TAU;
+        const x = cx + Math.cos(a) * rx * k;
+        const y = cy + Math.sin(a) * ry * k;
+        const sc = (0.18 + 0.82 * Math.pow(1 - u, 1.1)) * (0.85 + 0.15 * introEase);
+        // fondu : apparition à l'extérieur, disparition avant le centre
+        let op = Math.min(1, u / 0.06) * Math.min(1, (0.82 - u) / 0.2);
+        op = Math.max(0, op) * introEase;
+        // les tickets passant derrière le texte du bas s'estompent
+        const lowFade = Math.min(1, Math.max(0, (H * 0.88 - y) / (H * 0.28)));
+        const topFade = Math.min(1, Math.max(0, (y - 40) / 90));
+        op *= (0.2 + 0.8 * lowFade) * (0.15 + 0.85 * topFade);
+        const rot = Math.cos(a) * 6 + els[i].tilt;
+        const e = els[i].d;
+        e.style.transform = `translate(${x - tw / 2}px, ${y - tw / 4.4}px) rotate(${rot}deg) scale(${sc})`;
+        e.style.opacity = op.toFixed(3);
+        e.style.zIndex = Math.round(sc * 100);
+      }
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
