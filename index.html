@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixelbooth – le photobooth qui imprime un ticket photo</title>
+<meta name="description" content="Pixelbooth : un photobooth fait par un photographe. Vrai appareil photo, flash, ticket imprimé avec QR code pour récupérer sa photo en haute qualité.">
+<style>
+  :root{
+    --bg:#0e0e10; --card:#18181c; --line:#2a2a30; --txt:#f2f0ea; --mut:#a09d94; --acc:#ffd23f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+  .wrap{max-width:980px;margin:0 auto;padding:0 22px}
+  header{padding:22px 0;display:flex;justify-content:space-between;align-items:center}
+  .logo{font-family:"Courier New",monospace;font-weight:700;letter-spacing:.12em;font-size:20px}
+  .logo span{color:var(--acc)}
+  nav a{color:var(--mut);text-decoration:none;margin-left:20px;font-size:15px}
+  nav a:hover{color:var(--txt)}
+  .hero{padding:64px 0 72px;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center}
+  h1{font-size:clamp(34px,6vw,58px);line-height:1.05;letter-spacing:-.02em}
+  h1 em{font-style:normal;color:var(--acc)}
+  .lead{color:var(--mut);font-size:19px;margin:20px 0 30px;max-width:46ch}
+  .btn{display:inline-block;background:var(--acc);color:#111;font-weight:700;padding:14px 24px;border-radius:999px;text-decoration:none}
+  .btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);margin-left:10px}
+  .ticket{background:#f6f4ee;color:#111;width:230px;margin:0 auto;padding:18px 16px 26px;font-family:"Courier New",monospace;text-align:center;
+    box-shadow:0 20px 50px rgba(0,0,0,.5);transform:rotate(3deg);
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),95% 100%,90% calc(100% - 10px),85% 100%,80% calc(100% - 10px),75% 100%,70% calc(100% - 10px),65% 100%,60% calc(100% - 10px),55% 100%,50% calc(100% - 10px),45% 100%,40% calc(100% - 10px),35% 100%,30% calc(100% - 10px),25% 100%,20% calc(100% - 10px),15% 100%,10% calc(100% - 10px),5% 100%,0 calc(100% - 10px))}
+  .ticket .photo{height:150px;background:repeating-linear-gradient(45deg,#ccc 0 6px,#bbb 6px 12px);margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#555}
+  .ticket b{display:block;font-size:15px;letter-spacing:.08em}
+  .ticket small{display:block;margin:2px 0 12px;font-size:11px}
+  .qr{width:92px;height:92px;margin:0 auto;background:
+    conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/16px 16px}
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  h2{font-size:30px;margin-bottom:10px;letter-spacing:-.01em}
+  .sub{color:var(--mut);margin-bottom:34px;max-width:60ch}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .card .n{font-family:"Courier New",monospace;color:var(--acc);font-size:14px}
+  .card h3{margin:8px 0 6px;font-size:18px}
+  .card p{color:var(--mut);font-size:15px}
+  .contact{text-align:center}
+  .contact p{color:var(--mut);margin:0 auto 26px;max-width:52ch}
+  footer{padding:30px 0 50px;color:var(--mut);font-size:14px;text-align:center;border-top:1px solid var(--line)}
+  @media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:30px}.ticket{margin-top:10px}.btn.ghost{margin:10px 0 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">PIXEL<span>BOOTH</span></div>
+    <nav><a href="#comment">Comment ça marche</a><a href="#atouts">Atouts</a><a href="#contact">Contact</a></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Le photobooth fait par <em>un photographe</em>.</h1>
+      <p class="lead">Un vrai appareil photo, un vrai flash, un ticket imprimé sur place et un QR code pour récupérer sa photo en haute qualité, depuis son téléphone.</p>
+      <a class="btn" href="#contact">Demander un devis</a>
+      <a class="btn ghost" href="#comment">Voir le principe</a>
+    </div>
+    <div class="ticket" aria-hidden="true">
+      <div class="photo">ta photo ici</div>
+      <b>LE GRAND JOUR</b>
+      <small>31.12.2026 – 23:42</small>
+      <div class="qr"></div>
+    </div>
+  </div>
+
+  <section id="comment">
+    <h2>Comment ça marche</h2>
+    <p class="sub">Quatre gestes, quelques secondes, aucun mode d'emploi à lire.</p>
+    <div class="grid">
+      <div class="card"><div class="n">01</div><h3>On touche l'écran</h3><p>Un grand écran tactile accueille les invités et les guide.</p></div>
+      <div class="card"><div class="n">02</div><h3>Le compte à rebours</h3><p>5 secondes pour se placer, avec un aperçu en direct, comme dans un miroir.</p></div>
+      <div class="card"><div class="n">03</div><h3>La photo</h3><p>Un appareil photo professionnel et un flash : la qualité d'un portrait, pas d'une webcam.</p></div>
+      <div class="card"><div class="n">04</div><h3>Le ticket</h3><p>La photo s'imprime en quelques secondes, avec un QR code pour la télécharger en couleur.</p></div>
+    </div>
+  </section>
+
+  <section id="atouts">
+    <h2>Pourquoi Pixelbooth</h2>
+    <p class="sub">Un photobooth pensé comme un photographe pense une soirée.</p>
+    <div class="grid">
+      <div class="card"><h3>Qualité photo</h3><p>Appareil hybride, objectif et flash externe. Les peaux et les lumières sont rendues comme sur un vrai shooting.</p></div>
+      <div class="card"><h3>Ticket personnalisé</h3><p>Votre texte, la date et l'heure sur chaque ticket. Un souvenir à glisser dans la poche.</p></div>
+      <div class="card"><h3>Photo sur téléphone</h3><p>Chaque invité scanne son QR code et télécharge sa photo en haute qualité.</p></div>
+      <div class="card"><h3>Galerie</h3><p>Une galerie de toute la soirée pour retrouver et réimprimer une photo en un geste.</p></div>
+      <div class="card"><h3>Écran personnalisé</h3><p>Votre accueil, vos couleurs, vos noms : l'écran est fait à l'image de l'événement.</p></div>
+      <div class="card"><h3>Mariages et soirées</h3><p>Mariages, anniversaires, entreprises, soirées privées.</p></div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <h2>Parlons de votre événement</h2>
+    <p>Dites-moi la date, le lieu et le nombre d'invités, je vous réponds avec une proposition.</p>
+    <a class="btn" href="mailto:CONTACT@EXEMPLE.FR?subject=Devis%20Pixelbooth">Écrire un message</a>
+  </section>
+
+  <footer>Pixelbooth – photobooth conçu par un photographe</footer>
+</div>
+</body>
+</html>
