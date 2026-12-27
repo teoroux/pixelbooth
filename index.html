@@ -46,7 +46,6 @@
   .hero-copy .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
   h1{font-size:clamp(38px,4.6vw,70px);line-height:1;letter-spacing:.005em}
   h1 span{display:block;width:max-content;padding:.14em .16em .08em}
-  h1 .inv{background:var(--bg)}
   .lead{font-size:16.5px;margin:0;padding:12px 11px 0;max-width:50ch;background:var(--bg)}
   .cta{flex-shrink:0;display:flex;gap:10px}
   .wordmark{position:absolute;left:0;right:0;bottom:14px;z-index:20;pointer-events:none}
@@ -77,9 +76,15 @@
 
   .papier section{padding:clamp(64px,13cqw,128px) var(--pad)}
   .papier h2,.papier h3,.soiree time,.total{font-family:var(--trame)}
-  .papier .box,.papier .btn{font-family:var(--head);background:var(--ink);color:var(--paper)}
-  .papier .btn{border-color:var(--ink)}
-  .papier .btn:hover{font-family:var(--trame);background:transparent;color:var(--ink)}
+  .papier .box,.papier .btn{font-family:var(--head);background:transparent;color:var(--paper)}
+  .papier .btn{border-color:transparent}
+  .papier .btn:hover{border-color:var(--ink);font-family:var(--trame);background:transparent;color:var(--ink)}
+  /* cadres noirs des textes blancs : l'encre est tramée, à la même taille de point que les lettres (62 par cadratin) */
+  .papier .box,.gestes li.actif h3,.papier .btn,h1 .inv{position:relative;isolation:isolate}
+  .papier .box::before,.gestes li.actif h3::before,.papier .btn::before,h1 .inv::before{content:"";position:absolute;inset:-.02em;z-index:-1;
+    border:.16em solid transparent;border-image:url(assets/trame/cadre.png) 30 fill repeat}
+  .papier .btn::before{inset:-2px}.papier .tete .box::before{border-width:.11em} /* police plus fine, points plus fins */
+  .papier .noir .box::before,.papier .noir .btn::before,.papier .btn:hover::before{content:none}
   h2{font-size:clamp(46px,11.4cqw,108px);line-height:1.06;letter-spacing:.002em;text-wrap:balance}
   h2 .box{display:inline-block;padding:.07em .12em 0;line-height:1.02}
   h3{font-size:clamp(30px,4.4cqw,42px);line-height:1.1}
@@ -116,7 +121,7 @@
   .js .gestes li:last-child{height:auto;min-height:var(--eh)}
   .js .geste{position:sticky;top:calc(var(--et) + var(--eh)*.3)}
   .gestes h3{width:max-content;max-width:100%;padding:.12em .16em .02em;margin-left:-.16em}
-  .gestes li.actif h3{font-family:var(--head);background:var(--ink);color:var(--paper)}
+  .gestes li.actif h3{font-family:var(--head);color:var(--paper)}
   .gestes p{margin-top:12px}
 
   /* matériel : lignes de ticket de caisse */
@@ -552,7 +557,7 @@ const ticket = (() => {
   // icônes : f = photo, le reste = texte et QR code
   const FORMATS = {
     original: { nom: 'Original', min: 430, max: 760, ico: [44, 20, '<path class="f" d="M3 3h25v14H3z"/><path d="M33 10h6v6h-6z"/>'] },
-    vertical: { nom: 'Vertical', min: 200, max: 440, ico: [28, 44, '<path class="f" d="M3 3h22v15H3z"/><path d="M10 31h8v8h-8zM7 24h14"/>'] },
+    vertical: { nom: 'Vertical', min: 200, max: 440, ico: [28, 34, '<path class="f" d="M3 3h22v15H3z"/><path d="M4 22h8v8H4zM17 21v10M22 21v10"/>'] },
     compact: { nom: 'Compact', min: 200, max: 440, ico: [28, 32, '<path class="f" d="M3 3h22v15H3z"/><path d="M17 22h7v7h-7zM4 25h9"/>'] },
     portrait: { nom: 'Portrait', min: 200, max: 440, ico: [28, 46, '<path class="f" d="M3 3h22v29H3z"/><path d="M17 36h7v7h-7zM4 39h9"/>'] },
     planche: { nom: 'Planche', min: 200, max: 440, ico: [22, 46, '<path class="f" d="M3 3h16v9H3zM3 14h16v9H3zM3 25h16v9H3z"/><path d="M12 37h6v6h-6zM3 40h6"/>'] }
@@ -636,21 +641,29 @@ const ticket = (() => {
     const t = w > 78 ? 'VOTRE LOGO' : 'LOGO'; if (w > 34 && h > 14) texte(g, t, x + Math.floor((w - t.length * 7) / 2), y + Math.floor(h / 2) - 6, 1);
   };
 
+  // talon du ticket d'origine : logo, texte et QR code alignés à gauche, dans une bande de b points sur H
+  const talon = (b, H, qmax, centre) => {
+    const iw = b - 20; let hm = H * .46, logo = tailleLogo(iw, hm), q = qmax;
+    const haut = () => pile(null, 0, 0, iw, false, logo, q);
+    while (q > 2 && (29 * q > iw || haut() > H - 16)) q--;
+    while (logo && hm > 12 && haut() > H - 14) logo = tailleLogo(iw, hm -= 4);
+    const h = haut();
+    return g => pile(g, 10, centre ? Math.round((H - h) / 2) : H - 9 - h, iw, false, logo, q);
+  };
+
   // plan d'un format pour une largeur W en points : taille des deux parties et place des photos
   const plan = (f, W) => {
     const m = 6;
     if (f === 'original') {
-      const H = Math.round(W / 2.2), b = Math.max(132, Math.round(W * .33)), a = W - b, iw = b - 20;
-      let hm = H * .46, hl = tailleLogo(iw, hm), q = 4;
-      const haut = () => pile(null, 0, 0, iw, false, hl, q);
-      while (q > 2 && (29 * q > iw || haut() > H - 16)) q--;
-      while (hl && hm > 12 && haut() > H - 14) hl = tailleLogo(iw, hm -= 4);
-      const h = haut();
-      return { ligne: true, A: [a, H], B: [b, H], photos: [[m, m, a - m - 2, H - 2 * m]], talon: g => pile(g, 10, H - 9 - h, iw, false, hl, q) };
+      const H = Math.round(W / 2.2), b = Math.max(132, Math.round(W * .33)), a = W - b;
+      return { ligne: true, A: [a, H], B: [b, H], photos: [[m, m, a - m - 2, H - 2 * m]], talon: talon(b, H, 4) };
     }
     const pw = W - 2 * m, ph = f === 'portrait' ? Math.round(pw * 1.25) : f === 'planche' ? Math.round(pw * .62) : Math.round(pw * 2 / 3), nb = f === 'planche' ? 3 : 1;
     const photos = Array.from({ length: nb }, (_, i) => [m, m + i * (ph + m), pw, ph]), a = m + nb * (ph + m);
-    if (f === 'vertical') { const q = W >= 340 ? 4 : W >= 250 ? 3 : 2, hl = tailleLogo(W - 24, W * .42), h = pile(null, 0, 0, W - 24, true, hl, q); return { A: [W, a], B: [W, h + 18], photos, talon: g => pile(g, 12, 8, W - 24, true, hl, q) }; }
+    if (f === 'vertical') { // le talon d'origine, tourné d'un quart de tour sous la photo
+      const b = Math.max(132, Math.round(W * .46));
+      return { A: [W, a], B: [W, b], photos, tourne: true, talon: talon(b, W, 7, true) };
+    }
     const q = W >= 380 ? 4 : W >= 270 ? 3 : 2, c = 29 * q, iw = W - c - 30, hl = tailleLogo(iw, W * .3), h = pile(null, 0, 0, iw, false, hl, 0), H = Math.max(h, c) + 18;
     return { A: [W, a], B: [W, H], photos, talon: g => { pile(g, 10, Math.round((H - h) / 2), iw, false, hl, 0); qr(g, W - 10 - c, Math.round((H - c) / 2), q); } };
   };
@@ -673,19 +686,24 @@ const ticket = (() => {
     const lot = etat.photos.length ? etat.photos : defaut.map(p => p.im).filter(Boolean);
     // la photo et le logo ont K fois plus de points que le texte, assez pour approcher la finesse des vrais tickets
     let K = 1; while ((K % n && n % K) || P.photos[0][2] * K < 620) K++;
-    [[ca, P.A], [cb, P.B]].forEach(([c, [w, h]], k) => {
+    [[ca, P.A], [cb, P.B]].forEach(([c, taille], k) => {
+      const tourne = k && P.tourne, [w, h] = tourne ? [taille[1], taille[0]] : taille;
       const [t, g] = toile(w, h); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
       if (k) { placeLogo = null; P.talon(g); }
       const im = g.getImageData(0, 0, w, h), p = im.data;
       for (let i = 0; i < p.length; i += 4) { const e = p[i] < 150; p[i] = e ? INK : PAPIER[0]; p[i + 1] = e ? INK : PAPIER[1]; p[i + 2] = e ? INK : PAPIER[2]; }
-      if (etat.coupure) { // demi-trous de prédécoupe sur le bord commun
-        const L = P.ligne ? h : w; for (let s = 4; s < L; s += 9) for (let u = 0; u < 5; u++) for (let v = 0; v < 3; v++) { if (v === 2 && (u === 0 || u === 4)) continue; const a = s + u; if (a >= L) continue; const b = P.ligne ? (k ? v : w - 1 - v) : (k ? v : h - 1 - v), i = P.ligne ? a * w + b : b * w + a; p[i * 4 + 3] = 0; }
-      }
       g.putImageData(im, 0, 0);
-      c.width = w * K; c.height = h * K; c.style.width = w * ech + 'px'; c.style.height = h * ech + 'px';
-      const f = c.getContext('2d'); f.imageSmoothingEnabled = false; f.drawImage(t, 0, 0, w * K, h * K);
+      const [e, f] = toile(w * K, h * K); f.imageSmoothingEnabled = false; f.drawImage(t, 0, 0, w * K, h * K);
       if (!k) P.photos.forEach(([x, y, w, h], i) => lot.length && points(f, photoTramee(lot[i % lot.length], w * K, h * K), w * K, h * K, x * K, y * K));
       else if (etat.logo && placeLogo) { const [x, y, w, h] = placeLogo.map(v => v * K); points(f, logoTrame(etat.logo, w, h), w, h, x, y); }
+      c.width = taille[0] * K; c.height = taille[1] * K; c.style.width = taille[0] * ech + 'px'; c.style.height = taille[1] * ech + 'px';
+      const x = c.getContext('2d'), cw = c.width, ch = c.height;
+      if (tourne) { x.translate(cw, 0); x.rotate(Math.PI / 2); }
+      x.drawImage(e, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);
+      if (etat.coupure) { // coupe nette sur toute la largeur, sauf un point au milieu qui tient les deux parties
+        const t = Math.max(1, Math.round(.8 * K / ech)), L = P.ligne ? ch : cw, m = Math.round((L - 5 * K / ech) / 2), o = k ? 0 : (P.ligne ? cw : ch) - t;
+        [0, L - m].forEach(s => P.ligne ? x.clearRect(o, s, t, m) : x.clearRect(s, o, m, t));
+      }
       c.style.imageRendering = K > n ? 'auto' : 'pixelated';
     });
     tirage.classList.toggle('col', !P.ligne);
