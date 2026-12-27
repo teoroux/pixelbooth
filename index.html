@@ -17,7 +17,7 @@
   :root{--bg:#000;--txt:#fff;--paper:#f2f1ee;--ink:#0b0b0b;--ink2:#4a4a48;
     --head:"Anton","Impact","Arial Narrow",sans-serif;--trame:"Pixelbooth Trame",var(--head);--affiche:"Pixelbooth Affiche",var(--trame);--mono:"Departure Mono","Courier New",monospace;
     --rmax:clamp(42px,8.4vh,76px);--air:44px;--sol:26px;--pad:clamp(20px,6cqw,60px);
-    /* hauteur libre au-dessus du rouleau, et place de l'écran du décompte dedans */
+    /* hauteur libre au-dessus du rouleau */
     --libre:calc(100vh - 2*var(--rmax) - var(--air) - var(--sol))}
   @supports(height:1svh){:root{--libre:calc(100svh - 2*var(--rmax) - var(--air) - var(--sol))}}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -80,8 +80,8 @@
   .papier .btn{border-color:transparent}
   .papier .btn:hover{border-color:var(--ink);font-family:var(--trame);background:transparent;color:var(--ink)}
   /* cadres noirs des textes blancs : l'encre est tramée, à la même taille de point que les lettres (62 par cadratin) */
-  .papier .box,.gestes li.actif h3,.papier .btn,h1 .inv{position:relative;isolation:isolate}
-  .papier .box::before,.gestes li.actif h3::before,.papier .btn::before,h1 .inv::before{content:"";position:absolute;inset:-.02em;z-index:-1;
+  .papier .box,.papier .btn,h1 .inv{position:relative;isolation:isolate}
+  .papier .box::before,.papier .btn::before,h1 .inv::before{content:"";position:absolute;inset:-.02em;z-index:-1;
     border:.16em solid transparent;border-image:url(assets/trame/cadre.png) 30 fill repeat}
   .papier .btn::before{inset:-2px}.papier .tete .box::before{border-width:.11em} /* police plus fine, points plus fins */
   .papier .noir .box::before,.papier .noir .btn::before,.papier .btn:hover::before{content:none}
@@ -98,45 +98,13 @@
   .pleine{margin:clamp(44px,8cqw,76px) calc(var(--pad)*-1) 0}
   .pleine img{width:100%;height:auto}
 
-  /* comment ça marche : l'écran reste, les gestes défilent */
-  .scene{display:grid;grid-template-columns:1.75fr 1fr;gap:0 clamp(20px,3.4cqw,36px);margin:44px calc(var(--pad)*-1 + 20px) 0}
-  .scene{--eh:min(37cqw,var(--libre) - 48px);--et:max(24px,calc((var(--libre) - var(--eh))/2))}
-  .ecran{position:sticky;top:var(--et);align-self:start;height:var(--eh);background:var(--ink);color:#fff;overflow:hidden;
-    display:grid;place-items:center}
-  .ecran>*{grid-area:1/1;opacity:0}
-  .ecran[data-etat="touche"] .e-touche,.ecran[data-etat="compte"] .e-compte,.ecran[data-etat="photo"] .e-photo,.ecran[data-etat="ticket"] .e-ticket{opacity:1}
-  .e-touche{font:400 clamp(34px,7cqw,64px)/1.08 var(--head);text-transform:uppercase;text-align:center}
-  .e-compte{font:400 calc(var(--eh)*.9)/1 var(--head);transform:translateY(.02em)}
-  .e-photo{width:100%;height:100%;object-fit:cover}
-  .ecran .e-ticket{width:min(88%,(var(--eh) - 28px)*2.2)}
-  .js .ecran .e-ticket{transform:translateY(130%);transition:transform .7s steps(14)}
-  .js .ecran[data-etat="ticket"] .e-ticket{transform:none}
-  .ecran::after{content:"";grid-area:1/1;width:100%;height:100%;background:#fff;opacity:0;pointer-events:none}
-  .ecran.flash::after{animation:flash .5s ease-out}
-  @keyframes flash{0%,18%{opacity:1}100%{opacity:0}}
-  .gestes{list-style:none}
-  .gestes li{padding:22px 0}
-  .js .gestes li{height:72vh;padding:0}
-  .js .gestes li:nth-child(2){height:150vh} /* le temps de voir défiler 5, 4, 3, 2, 1 */
-  .js .gestes li:last-child{height:auto;min-height:var(--eh)}
-  .js .geste{position:sticky;top:calc(var(--et) + var(--eh)*.3)}
-  .gestes h3{width:max-content;max-width:100%;padding:.12em .16em .02em;margin-left:-.16em}
-  .gestes li.actif h3{font-family:var(--head);color:var(--paper)}
-  .gestes p{margin-top:12px}
-
   /* matériel : lignes de ticket de caisse */
   .lignes{margin-top:44px}
   .lignes div{display:flex;align-items:baseline;gap:12px;padding:9px 0;font-size:clamp(16px,2.3cqw,21px)}
   .lignes div::before{content:"";order:1;flex:1;min-width:16px;border-bottom:3px dotted var(--ink);transform:translateY(-4px)}
   .lignes dd{order:2;text-align:right}
 
-  /* ticket photo recomposé */
-  .ticket{container-type:inline-size;background:var(--paper);color:var(--ink);aspect-ratio:2.2/1;position:relative;overflow:hidden}
-  .ticket img{position:absolute;left:1%;top:3%;height:94%;width:62%;object-fit:cover}
-  .ticket .cote{position:absolute;left:66%;right:2.5%;top:0;bottom:3%;display:flex;flex-direction:column;justify-content:flex-end;font-size:2.85cqw;line-height:1.3}
-  .ticket .nom{font-size:3.8cqw;text-transform:uppercase;overflow-wrap:anywhere;line-height:1.1}
   .qr{display:block;fill:none;stroke:currentColor}
-  .ticket .qr{width:20cqw;height:20cqw;margin-top:2cqw}
   .atelier{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(24px,4cqw,44px);margin:44px calc(var(--pad)*-1 + 24px) 0}
   .scene-ticket{height:var(--hs);--hs:min(620px,var(--libre) - 40px);display:grid;place-items:start center;padding-top:14px;position:sticky;top:20px;align-self:start}
   .tirage{display:flex}.tirage.col{flex-direction:column}
@@ -145,7 +113,7 @@
   .tirage.col.detache canvas:first-child{transform:translate(-3px,-9px) rotate(-1.4deg)}.tirage.col.detache canvas:last-child{transform:translate(5px,13px) rotate(2deg)}
   .reglages{display:grid;gap:22px;align-content:start}
   fieldset{border:0;min-width:0}legend{padding:0;margin-bottom:8px}
-  .formats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .formats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .formats label,.choix label{position:relative;cursor:pointer}
   .formats input,.choix input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
   .formats span,.choix span{display:flex;align-items:center;justify-content:center;border:2px solid #fff;background:var(--ink)}
@@ -196,15 +164,10 @@
   .pour li:nth-child(1){font-size:26.4cqw}.pour li:nth-child(2){font-size:17cqw}
   .pour li:nth-child(3){font-size:15.4cqw}.pour li:nth-child(4){font-size:11.2cqw}
 
-  .devis form{margin-top:44px}
-  .devis label{display:flex;align-items:baseline;gap:18px;border-bottom:3px dotted var(--ink);font-size:clamp(16px,2.3cqw,20px)}
-  .devis label span{flex:none;width:9.5em}
-  .devis input{border:0;margin:0;height:62px;padding:0;text-align:right;font-size:clamp(16px,2.3cqw,20px)}
-  .devis input::-webkit-date-and-time-value{text-align:right}
-  .devis input:focus-visible{outline-offset:-2px}
   .total{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font:400 clamp(48px,11.4cqw,108px)/1.05 var(--trame);text-transform:uppercase;margin:38px 0 30px}
-  .devis .btn{width:100%;font-size:clamp(26px,4.4cqw,40px);padding:16px 20px 12px;text-align:center}
-  .aide{margin-top:16px}
+  .contact dd a{color:inherit;text-underline-offset:5px;display:inline-block;padding:6px 0}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .contact .btn{font-size:clamp(26px,4.4cqw,40px);padding:16px 20px 12px;text-align:center}
   .fin{text-align:center;padding:0 var(--pad) 70px}
 
   footer{padding:80px 22px 0;text-align:center}
@@ -218,11 +181,6 @@
     .hero-copy{bottom:calc(21.2vw + 30px)}.lead{display:none}
     .btn{font-size:19px;padding:11px 15px 8px}
     .wordmark{bottom:12px}.logo img{height:30px}
-    .scene{display:block;margin-inline:0}
-    .scene{--eh:min(56cqw,var(--libre)*.55);--et:14px}
-    .ecran{z-index:2;box-shadow:0 0 0 14px var(--paper)}
-    .js .geste{top:calc(var(--et) + var(--eh) + 34px)}
-    .js .gestes li{height:62vh}.js .gestes li:nth-child(2){height:120vh}.js .gestes li:last-child{min-height:46vh}
     .atelier{grid-template-columns:minmax(0,1fr);margin:28px calc(var(--pad)*-1 + 12px) 0;gap:20px}
     /* les formats restent au-dessus de l'aperçu, qui change de hauteur */
     .reglages{display:contents}.reglages>:first-child{order:-1}
@@ -233,7 +191,7 @@
     .soiree li,.soiree li:nth-child(n+6){grid-column:span 1}
     .soiree li:first-child{grid-column:span 2}.soiree li:nth-child(2){grid-column:span 1}
     .soiree li:first-child time{font-size:64px}
-    .devis label span{width:auto}
+    .actions{grid-template-columns:1fr}
     .lignes div{gap:8px}
   }
   @media(max-width:350px){.btn{font-size:17px;padding-inline:11px}}
@@ -245,7 +203,7 @@
   <div class="hero-top"><div class="wrap">
     <header>
       <div class="logo"><img src="assets/logo/pixelbooth-blanc.svg" width="318" height="74" alt="Pixelbooth"></div>
-      <nav aria-label="Navigation principale"><a href="#comment">Comment ça marche</a><a href="#ticket">Créer un ticket</a><a href="#contact">Contact</a></nav>
+      <nav aria-label="Navigation principale"><a href="#concept">Le concept</a><a href="#ticket">Créer un ticket</a><a href="#contact">Contact</a></nav>
     </header>
   </div></div>
 
@@ -254,7 +212,7 @@
   <div class="hero-copy"><div class="wrap">
     <div>
       <h1><span class="inv">Le photobooth</span> <span class="inv">fait par</span> <span class="box">un photographe</span></h1>
-      <p class="lead">Un vrai appareil photo, un vrai flash et un ticket imprimé sur place.</p>
+      <p class="lead">Cinq secondes pour trouver la pose, un flash, et votre tête sort sur un ticket.</p>
     </div>
     <div class="cta">
       <a class="btn" href="#contact">Demander un devis</a>
@@ -268,10 +226,10 @@
 <main class="bande" id="bande">
   <div class="papier" id="papier">
 
-    <section class="tete">
-      <h2>Vos invités repartent avec <span class="box">leur photo</span></h2>
-      <p class="txt">Pixelbooth prend la photo, puis l'imprime en noir et blanc sur un ticket. Un QR code permet de la télécharger en couleur.</p>
-      <div class="pleine"><img src="assets/photos/photo-2145.webp" width="1200" height="800" alt="Cinq amis serrés devant l'appareil, photo imprimée sur papier thermique"></div>
+    <section class="tete" id="concept">
+      <h2>On pose. Ça flashe. <span class="box">Ça s'imprime.</span></h2>
+      <p class="txt">Vos invités touchent l'écran et ont cinq secondes pour sortir leur plus belle grimace. Flash ! La photo tombe en noir et blanc, comme un ticket de caisse. Et avec le QR code, chacun la récupère en couleur, grimace comprise.</p>
+      <div class="pleine"><img src="assets/photos/photo-2211.webp" width="1200" height="800" alt="Deux amis très sérieux et un troisième qui surgit derrière, photo imprimée sur papier thermique"></div>
     </section>
 
     <section class="noir perso" id="ticket">
@@ -287,7 +245,7 @@
             <div class="onglets" id="onglets" role="tablist" aria-label="Contenu du ticket"><button type="button" role="tab" id="o-photo" aria-controls="v-photo" aria-selected="true">Photo</button><button type="button" role="tab" id="o-texte" aria-controls="v-texte" aria-selected="false" tabindex="-1">Texte</button><button type="button" role="tab" id="o-logo" aria-controls="v-logo" aria-selected="false" tabindex="-1">Logo</button></div>
             <div class="volets">
               <div class="volet" role="tabpanel" id="v-photo" aria-labelledby="o-photo">
-                <div class="import"><label class="btn petit">Importer une photo<input id="i-photo" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><button class="lien" id="x-photo" type="button" hidden>Retirer</button></div>
+                <div class="import"><label class="btn petit">Importer une photo<input id="i-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="lien" id="x-photo" type="button" hidden>Retirer</button></div>
                 <label class="cadrage" id="l-cadrage">Cadrage de la photo<input id="f-cadrage" type="range" min="0" max="100" value="50"></label>
               </div>
               <div class="volet" role="tabpanel" id="v-texte" aria-labelledby="o-texte" hidden>
@@ -305,24 +263,6 @@
             <button class="btn petit" id="detacher" type="button" hidden>Détacher</button></fieldset>
           <p class="note" id="note" role="status">Vos images restent sur votre appareil.</p>
         </form>
-      </div>
-    </section>
-
-    <section id="comment">
-      <h2>Comment ça <span class="box">marche</span></h2>
-      <div class="scene">
-        <div class="ecran" id="ecran" data-etat="ticket" aria-hidden="true">
-          <div class="e-touche">Touchez<br>l'écran</div>
-          <div class="e-compte" id="compte">5</div>
-          <img class="e-photo" src="assets/photos/photo-2211.webp" width="1200" height="800" alt="">
-          <div class="e-ticket"><div class="ticket"><img src="assets/photos/photo-2211-640.webp" width="640" height="427" alt=""><div class="cote"><span class="nom">31 ans Chris</span><span>04/12/2026 22:11</span><svg class="qr" viewBox="0 0 29 29" aria-hidden="true"><use href="#qr"/></svg></div></div></div>
-        </div>
-        <ol class="gestes" id="gestes">
-          <li><div class="geste"><h3>On touche l'écran</h3><p>Un grand écran tactile accueille les invités et les guide.</p></div></li>
-          <li><div class="geste"><h3>On se place</h3><p>Le compte à rebours dure 5 secondes. L'aperçu en direct sert de miroir.</p></div></li>
-          <li><div class="geste"><h3>Le flash part</h3><p>L'appareil photo prend le portrait.</p></div></li>
-          <li><div class="geste"><h3>Le ticket sort</h3><p>La photo s'imprime en quelques secondes, avec son QR code.</p></div></li>
-        </ol>
       </div>
     </section>
 
@@ -365,17 +305,16 @@
       <ul><li>Mariages</li><li>Anniversaires</li><li>Soirées privées</li><li>Soirées d'entreprise</li></ul>
     </section>
 
-    <section class="devis" id="contact">
+    <section class="contact" id="contact">
       <h2>Parlons de votre <span class="box">événement</span></h2>
-      <p class="txt">Dites-moi la date, le lieu et le nombre d'invités. Je vous réponds avec une proposition.</p>
-      <form id="devis">
-        <label><span>Date</span><input id="d-date" name="date" type="date"></label>
-        <label><span>Lieu</span><input name="lieu" type="text" placeholder="Ville ou salle" autocomplete="off"></label>
-        <label><span>Invités</span><input name="invites" type="number" min="1" inputmode="numeric" placeholder="Nombre"></label>
-        <p class="total"><span>Total</span><span>Sur devis</span></p>
-        <button class="btn" type="submit">Préparer le mail</button>
-        <p class="aide" id="aide" role="status">Le message s'ouvre dans votre application mail. Vous le relisez avant de l'envoyer.</p>
-      </form>
+      <p class="txt">Un mail ou un coup de fil, et on en parle.</p>
+      <!-- À REMPLACER : adresse et numéro d'exemple, dans les textes et dans les liens -->
+      <dl class="lignes">
+        <div><dt>Mail</dt><dd><a class="mail" href="mailto:contact@exemple.fr?subject=Devis%20Pixelbooth">contact@exemple.fr</a></dd></div>
+        <div><dt>Téléphone</dt><dd><a href="tel:+33639980000">06 39 98 00 00</a></dd></div>
+      </dl>
+      <p class="total"><span>Total</span><span>Sur devis</span></p>
+      <div class="actions"><a class="btn mail" href="mailto:contact@exemple.fr?subject=Devis%20Pixelbooth">Envoyer un mail</a><a class="btn" href="tel:+33639980000">Appeler</a></div>
     </section>
 
     <p class="fin">Merci de votre visite</p>
@@ -526,28 +465,12 @@
     g.fillStyle = s; g.fillRect(MARGE, y0 - r - 1, W, 2 * r + 3);
   };
 
-  // ---------- L'écran du photobooth suit les quatre gestes ----------
-  const ecran = document.getElementById('ecran'), compte = document.getElementById('compte');
-  const gestes = [...document.querySelectorAll('#gestes li')], ETATS = ['touche', 'compte', 'photo', 'ticket'];
-  const suit = () => {
-    const e = ecran.getBoundingClientRect();
-    const ligne = innerWidth <= 760 ? e.bottom + 90 : e.top + e.height * .6;
-    let n = 0, part = 0;
-    gestes.forEach((li, i) => { const b = li.getBoundingClientRect(); if (b.top <= ligne) { n = i; part = (ligne - b.top) / b.height; } });
-    if (n === 1) compte.textContent = 5 - Math.min(4, Math.floor(part * 5));
-    if (ecran.dataset.etat !== ETATS[n]) {
-      ecran.classList.toggle('flash', n === 2 && ecran.dataset.etat === 'compte');
-      ecran.dataset.etat = ETATS[n];
-      gestes.forEach((li, i) => li.classList.toggle('actif', i === n));
-    }
-  };
-
   let prevu = false;
-  const bouge = () => { if (!prevu) { prevu = true; requestAnimationFrame(() => { prevu = false; dessine(); suit(); }); } };
+  const bouge = () => { if (!prevu) { prevu = true; requestAnimationFrame(() => { prevu = false; dessine(); }); } };
   addEventListener('scroll', bouge, { passive: true });
-  new ResizeObserver(() => { taille(); suit(); }).observe(papier);
+  new ResizeObserver(taille).observe(papier);
   if (document.fonts) document.fonts.load('34px Anton').then(taille);
-  taille(); suit(); gestes[ETATS.indexOf(ecran.dataset.etat)].classList.add('actif');
+  taille();
 })();
 
 // ---------- Créateur de ticket : tout est dessiné point par point, comme le fait l'imprimante ----------
@@ -558,12 +481,10 @@ const ticket = (() => {
   const FORMATS = {
     original: { nom: 'Original', min: 430, max: 760, ico: [44, 20, '<path class="f" d="M3 3h25v14H3z"/><path d="M33 10h6v6h-6z"/>'] },
     vertical: { nom: 'Vertical', min: 200, max: 440, ico: [28, 34, '<path class="f" d="M3 3h22v15H3z"/><path d="M4 22h8v8H4zM17 21v10M22 21v10"/>'] },
-    compact: { nom: 'Compact', min: 200, max: 440, ico: [28, 32, '<path class="f" d="M3 3h22v15H3z"/><path d="M17 22h7v7h-7zM4 25h9"/>'] },
-    portrait: { nom: 'Portrait', min: 200, max: 440, ico: [28, 46, '<path class="f" d="M3 3h22v29H3z"/><path d="M17 36h7v7h-7zM4 39h9"/>'] },
-    planche: { nom: 'Planche', min: 200, max: 440, ico: [22, 46, '<path class="f" d="M3 3h16v9H3zM3 14h16v9H3zM3 25h16v9H3z"/><path d="M12 37h6v6h-6zM3 40h6"/>'] }
+    compact: { nom: 'Compact', min: 200, max: 440, ico: [28, 32, '<path class="f" d="M3 3h22v15H3z"/><path d="M17 22h7v7h-7zM4 25h9"/>'] }
   };
-  const etat = { format: 'original', coupure: false, photos: [], logo: null, zoneLogo: true, taille: .6, cadrage: .5, nom: '', date: '' };
-  const defaut = ['photo-0151', 'photo-2145', 'photo-2053'].map(n => ({ src: `assets/photos/${n}.webp` })) // déjà imprimées : on les pose telles quelles;
+  const etat = { format: 'original', coupure: false, photo: null, logo: null, zoneLogo: true, taille: .6, cadrage: .5, nom: '', date: '' };
+  const exemple = { src: 'assets/photos/photo-0151.webp' }; // déjà imprimée : on la pose telle quelle
 
   const charge = src => new Promise((ok, non) => { const im = new Image(); im.onload = () => ok(im); im.onerror = non; im.src = src; });
   const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
@@ -656,16 +577,15 @@ const ticket = (() => {
     const m = 6;
     if (f === 'original') {
       const H = Math.round(W / 2.2), b = Math.max(132, Math.round(W * .33)), a = W - b;
-      return { ligne: true, A: [a, H], B: [b, H], photos: [[m, m, a - m - 2, H - 2 * m]], talon: talon(b, H, 4) };
+      return { ligne: true, A: [a, H], B: [b, H], photo: [m, m, a - m - 2, H - 2 * m], talon: talon(b, H, 4) };
     }
-    const pw = W - 2 * m, ph = f === 'portrait' ? Math.round(pw * 1.25) : f === 'planche' ? Math.round(pw * .62) : Math.round(pw * 2 / 3), nb = f === 'planche' ? 3 : 1;
-    const photos = Array.from({ length: nb }, (_, i) => [m, m + i * (ph + m), pw, ph]), a = m + nb * (ph + m);
+    const pw = W - 2 * m, ph = Math.round(pw * 2 / 3), photo = [m, m, pw, ph], a = ph + 2 * m;
     if (f === 'vertical') { // le talon d'origine, tourné d'un quart de tour sous la photo
       const b = Math.max(132, Math.round(W * .46));
-      return { A: [W, a], B: [W, b], photos, tourne: true, talon: talon(b, W, 7, true) };
+      return { A: [W, a], B: [W, b], photo, tourne: true, talon: talon(b, W, 7, true) };
     }
     const q = W >= 380 ? 4 : W >= 270 ? 3 : 2, c = 29 * q, iw = W - c - 30, hl = tailleLogo(iw, W * .3), h = pile(null, 0, 0, iw, false, hl, 0), H = Math.max(h, c) + 18;
-    return { A: [W, a], B: [W, H], photos, talon: g => { pile(g, 10, Math.round((H - h) / 2), iw, false, hl, 0); qr(g, W - 10 - c, Math.round((H - c) / 2), q); } };
+    return { A: [W, a], B: [W, H], photo, talon: g => { pile(g, 10, Math.round((H - h) / 2), iw, false, hl, 0); qr(g, W - 10 - c, Math.round((H - c) / 2), q); } };
   };
 
   const scene = $('scene-ticket'), tirage = $('tirage'), [ca, cb] = tirage.querySelectorAll('canvas');
@@ -683,9 +603,9 @@ const ticket = (() => {
     P = plan(etat.format, W);
     let ech = n / d; const tot = P.ligne ? [W, P.A[1]] : [W, P.A[1] + P.B[1]];
     ech = Math.min(ech, aw / d / tot[0], ah / d / tot[1]); // très petit écran : on réduit au lieu de couper
-    const lot = etat.photos.length ? etat.photos : defaut.map(p => p.im).filter(Boolean);
+    const im0 = etat.photo || exemple.im;
     // la photo et le logo ont K fois plus de points que le texte, assez pour approcher la finesse des vrais tickets
-    let K = 1; while ((K % n && n % K) || P.photos[0][2] * K < 620) K++;
+    let K = 1; while ((K % n && n % K) || P.photo[2] * K < 620) K++;
     [[ca, P.A], [cb, P.B]].forEach(([c, taille], k) => {
       const tourne = k && P.tourne, [w, h] = tourne ? [taille[1], taille[0]] : taille;
       const [t, g] = toile(w, h); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
@@ -694,7 +614,7 @@ const ticket = (() => {
       for (let i = 0; i < p.length; i += 4) { const e = p[i] < 150; p[i] = e ? INK : PAPIER[0]; p[i + 1] = e ? INK : PAPIER[1]; p[i + 2] = e ? INK : PAPIER[2]; }
       g.putImageData(im, 0, 0);
       const [e, f] = toile(w * K, h * K); f.imageSmoothingEnabled = false; f.drawImage(t, 0, 0, w * K, h * K);
-      if (!k) P.photos.forEach(([x, y, w, h], i) => lot.length && points(f, photoTramee(lot[i % lot.length], w * K, h * K), w * K, h * K, x * K, y * K));
+      if (!k) { if (im0) { const [x, y, w, h] = P.photo.map(v => v * K); points(f, photoTramee(im0, w, h), w, h, x, y); } }
       else if (etat.logo && placeLogo) { const [x, y, w, h] = placeLogo.map(v => v * K); points(f, logoTrame(etat.logo, w, h), w, h, x, y); }
       c.width = taille[0] * K; c.height = taille[1] * K; c.style.width = taille[0] * ech + 'px'; c.style.height = taille[1] * ech + 'px';
       const x = c.getContext('2d'), cw = c.width, ch = c.height;
@@ -732,14 +652,12 @@ const ticket = (() => {
   const note = t => { $('note').textContent = t; }, LOCAL = 'Vos images restent sur votre appareil.';
   const ouvre = async f => { const u = URL.createObjectURL(f); try { return await charge(u); } catch (e) { URL.revokeObjectURL(u); throw e; } };
   const libere = im => im && im.src.startsWith('blob:') && URL.revokeObjectURL(im.src);
+  const posePhoto = im => { libere(etat.photo); etat.photo = im; cachePhoto.clear(); $('x-photo').hidden = !im; note(LOCAL); maj(); };
   $('i-photo').addEventListener('change', async e => {
-    const fs = [...e.target.files].slice(0, 3); e.target.value = ''; if (!fs.length) return;
-    const r = await Promise.allSettled(fs.map(ouvre)), ok = r.filter(x => x.status === 'fulfilled').map(x => x.value);
-    if (!ok.length) return note("Cette photo ne s'ouvre pas. Essayez un fichier JPG ou PNG.");
-    etat.photos.forEach(libere); cachePhoto.clear(); etat.photos = ok; $('x-photo').hidden = false;
-    note(ok.length < fs.length ? `${fs.length - ok.length} photo n'a pas pu s'ouvrir. ${LOCAL}` : etat.format === 'planche' && ok.length < 3 ? `La planche accepte trois photos différentes. ${LOCAL}` : LOCAL); maj();
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { posePhoto(await ouvre(f)); } catch { note("Cette photo ne s'ouvre pas. Essayez un fichier JPG ou PNG."); }
   });
-  $('x-photo').addEventListener('click', () => { etat.photos.forEach(libere); etat.photos = []; cachePhoto.clear(); $('x-photo').hidden = true; $('i-photo').focus({ preventScroll: true }); note(LOCAL); maj(); });
+  $('x-photo').addEventListener('click', () => { posePhoto(null); $('i-photo').focus({ preventScroll: true }); });
   const boutonLogo = () => { $('x-logo').textContent = etat.logo ? 'Retirer' : etat.zoneLogo ? 'Sans logo' : 'Remettre la zone'; $('l-taille').hidden = !etat.zoneLogo; };
   $('i-logo').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -750,31 +668,23 @@ const ticket = (() => {
   $('reglages').addEventListener('submit', e => e.preventDefault());
 
   let large = 0; new ResizeObserver(() => { const l = scene.clientWidth + '|' + innerHeight; if (l !== large) { large = l; maj(); } }).observe(scene);
-  defaut.forEach(async p => { try { p.im = await charge(p.src); p.im.imprimee = true; maj(); } catch {} });
+  charge(exemple.src).then(im => { im.imprimee = true; exemple.im = im; maj(); }, () => {});
   if (document.fonts) document.fonts.load('11px "Departure Mono"').then(maj);
   return { etat, maj, formats: FORMATS };
 })();
 
-// ---------- Demande de devis ----------
+// ---------- Contact : le mail reprend le ticket créé, s'il y en a un ----------
 (() => {
-  const EMAIL = 'CONTACT@EXEMPLE.FR'; // à remplacer par la vraie adresse
-  const $ = id => document.getElementById(id), fr = d => d.split('-').reverse().join('/');
-  let dateChoisie = false;
-  $('f-date').addEventListener('input', e => {
-    ticket.etat.date = e.target.value && fr(e.target.value); ticket.maj();
-    if (!dateChoisie) $('d-date').value = e.target.value; // la date suit jusqu'au devis
-  });
-  $('d-date').addEventListener('input', () => { dateChoisie = true; });
-  $('devis').addEventListener('submit', e => {
-    e.preventDefault();
-    const f = new FormData(e.target), t = ticket.etat, l = ['Bonjour,', '', 'Je souhaite un devis pour Pixelbooth.', ''];
-    l.push('Date : ' + (f.get('date') ? fr(f.get('date')) : 'à préciser'), 'Lieu : ' + (f.get('lieu').trim() || 'à préciser'), 'Invités : ' + (f.get('invites') || 'à préciser'));
-    l.push(`Ticket : format ${ticket.formats[t.format].nom.toLowerCase()}, ${t.coupure ? 'avec' : 'sans'} coupure`);
-    if (t.nom) l.push('Texte du ticket : ' + t.nom);
+  let cree = false; document.getElementById('reglages').addEventListener('input', () => { cree = true; });
+  document.getElementById('f-date').addEventListener('input', e => { ticket.etat.date = e.target.value.split('-').reverse().join('/'); ticket.maj(); });
+  document.querySelectorAll('.mail').forEach(a => a.addEventListener('click', () => {
+    if (!cree) return;
+    const t = ticket.etat, l = ['Bonjour,', '', 'Voici le ticket que j\'ai créé sur votre site :', `Format ${ticket.formats[t.format].nom.toLowerCase()}, ${t.coupure ? 'avec' : 'sans'} coupure`];
+    if (t.nom) l.push('Texte : ' + t.nom);
+    if (t.date) l.push('Date : ' + t.date);
     if (t.logo) l.push('Logo : à joindre à ce mail');
-    location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Devis Pixelbooth')}&body=${encodeURIComponent(l.join('\r\n'))}`;
-    $('aide').textContent = "Rien ne s'ouvre ? Réessayez depuis un appareil où vos mails sont configurés." + (t.logo ? ' Pensez à joindre votre logo au mail.' : '');
-  });
+    a.href = a.href.split('&body=')[0] + '&body=' + encodeURIComponent(l.join('\r\n') + '\r\n\r\n');
+  }));
 })();
 </script>
 </body>
