@@ -5,80 +5,205 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixelbooth – le photobooth qui imprime un ticket photo</title>
 <meta name="description" content="Pixelbooth : un photobooth fait par un photographe. Vrai appareil photo, flash, ticket imprimé avec QR code pour récupérer sa photo en haute qualité.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root{--bg:#000;--txt:#fff;--mut:#b8b8b8;--line:rgba(255,255,255,.9);
-    --head:"Anton","Impact","Arial Narrow",sans-serif;--mono:"Space Mono","Courier New",monospace}
+  /* La trame ne sert qu'aux textes noirs (--trame, et --affiche, plus fine, pour les très grands mots en capitales). Les textes blancs restent nets (--head).
+     Les deux polices tramées sont Anton réimprimée en points, voir assets/fonts/OFL-Anton.txt */
+  @font-face{font-family:"Anton";src:url(assets/fonts/anton.woff2) format("woff2");font-display:swap}
+  @font-face{font-family:"Pixelbooth Trame";src:url(assets/fonts/trame-moyenne.woff2) format("woff2");font-display:swap}
+  @font-face{font-family:"Pixelbooth Affiche";src:url(assets/fonts/trame-affiche.woff2) format("woff2");font-display:swap}
+  @font-face{font-family:"Departure Mono";src:url(assets/fonts/departure-mono.woff2) format("woff2");font-display:swap}
+  :root{--bg:#000;--txt:#fff;--paper:#f2f1ee;--ink:#0b0b0b;
+    --head:"Anton","Impact","Arial Narrow",sans-serif;--trame:"Pixelbooth Trame",var(--head);--affiche:"Pixelbooth Affiche",var(--trame);--mono:"Departure Mono","Courier New",monospace;
+    --rmax:clamp(42px,8.4vh,76px);--air:44px;--sol:26px;--pad:clamp(20px,6cqw,60px);
+    /* papier et logo noir visibles dès l'accueil, au-dessus du rouleau */
+    --papier:min(100vw - 28px,max(1040px,62vw),1240px);--logo:min(var(--papier) - 2*clamp(12px,3vw,40px),112vh);
+    --debut:calc(var(--logo)/4.4 + 62px + 2*var(--rmax) + var(--sol));
+    /* hauteur libre au-dessus du rouleau */
+    --libre:calc(100vh - 2*var(--rmax) - var(--sol) - 10px)}
+  @supports(height:1svh){:root{--logo:min(var(--papier) - 2*clamp(12px,3vw,40px),112svh);--libre:calc(100svh - 2*var(--rmax) - var(--sol) - 10px)}}
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--txt);font:15px/1.6 var(--mono)}
+  html{scroll-padding:24px 0 200px;-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--txt);font:16.5px/1.6 var(--mono);font-synthesis:none;overflow-x:clip}
+  img{display:block;max-width:100%}
   .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
-  /* encadré blanc, texte en défonce */
-  .box{background:var(--txt);color:var(--bg);padding:.05em .14em 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-  h1,h2,h3,.logo,nav a,.btn,.wordmark{font-family:var(--head);font-weight:400;text-transform:uppercase}
-  header{padding:22px 0;display:flex;justify-content:space-between;align-items:center}
-  .logo{font-size:28px;line-height:1;letter-spacing:.01em}
-  nav a{color:var(--txt);text-decoration:none;margin-left:26px;font-size:20px;letter-spacing:.02em}
-  nav a:hover{background:var(--txt);color:var(--bg)}
+  /* encadré, texte en défonce */
+  .box{font-family:var(--trame);background:var(--txt);color:var(--bg);padding:.05em .14em 0}
+  h1,h2,h3,.logo,nav a,.btn{font-family:var(--head);font-weight:400;text-transform:uppercase}
+  :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 
   /* ---------- HERO : spirale de tickets ---------- */
-  .hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;
+  header{padding:22px 0;display:flex;justify-content:space-between;align-items:center}
+  .logo img{height:48px;width:auto}
+  nav a{color:var(--txt);text-decoration:none;margin-left:20px;font-size:20px;letter-spacing:.02em;padding:8px 5px 6px}
+  nav a:hover{font-family:var(--trame);background:var(--txt);color:var(--bg)}
+  /* l'accueil s'arrête un peu sous le bord du ticket, qui le recouvre */
+  .hero{--sous:70px;position:relative;height:calc(100vh - var(--debut) + var(--sous));height:calc(100svh - var(--debut) + var(--sous));min-height:280px;overflow:hidden;
     background:radial-gradient(110% 80% at 50% 38%,#161616 0%,#050505 60%,#000 100%)}
   .hero-top{position:absolute;inset:0 0 auto 0;z-index:40}
   .spiral{position:absolute;inset:0;z-index:10;pointer-events:none}
   .tk{position:absolute;left:0;top:0;width:var(--tw,300px);aspect-ratio:2.2/1;will-change:transform,opacity;opacity:0;
     background:#f3f1ec;box-shadow:0 18px 40px rgba(0,0,0,.7),0 2px 6px rgba(0,0,0,.5)}
   .tk img{width:100%;height:100%;object-fit:cover;display:block}
-  .hero-copy{position:absolute;left:0;right:0;bottom:calc(17vw + 14px);z-index:30}
-  .hero-copy .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
-  h1{font-size:clamp(38px,4.6vw,70px);line-height:1.14;letter-spacing:.005em;max-width:15ch}
-  .inv{background:var(--bg);padding:0 .14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-  h1 .inv,h1 .box{margin-left:-.14em}
-  .lead{color:var(--txt);font-size:14px;margin:14px 0 0;max-width:46ch;text-shadow:0 2px 14px #000}
-  .cta{flex-shrink:0}
-  .wordmark{position:absolute;left:50%;bottom:0;transform:translate(-50%,8%);z-index:20;white-space:nowrap;pointer-events:none;
-    line-height:.86;font-size:21vw;letter-spacing:-.005em;color:var(--txt)}
-  .wordmark .box{display:inline-block;padding:.02em .05em 0}
-  .logo .box{display:inline-block;padding:.06em .12em 0}
-  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;z-index:15;pointer-events:none;
-    background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.94) 65%,#000)}
-  .hint{position:absolute;right:22px;top:50%;z-index:30;writing-mode:vertical-rl;font:12px var(--mono);letter-spacing:.2em;color:var(--mut)}
-  .btn{display:inline-block;background:var(--txt);color:var(--bg);font-size:22px;letter-spacing:.02em;padding:12px 22px 10px;text-decoration:none;border:2px solid var(--txt)}
-  .btn:hover{background:var(--bg);color:var(--txt)}
-  .btn.ghost{background:transparent;color:var(--txt);margin-left:10px}
-  .btn.ghost:hover{background:var(--txt);color:var(--bg)}
+  .hero-copy{position:absolute;left:0;right:0;bottom:calc(var(--sous) + 30px);z-index:30}
+  h1{font-size:clamp(40px,min(5vw,9vh),76px);line-height:1;letter-spacing:.005em}
+  h1 span{display:block;float:left;clear:left;width:max-content;padding:.14em .16em .08em}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--sous) + 60px);z-index:15;pointer-events:none;background:linear-gradient(to top,#000 20%,rgba(0,0,0,0))}
+  .btn{font-family:var(--trame);display:inline-block;background:var(--txt);color:var(--bg);font-size:22px;line-height:1.4;letter-spacing:.02em;padding:12px 22px 10px;text-decoration:none;border:2px solid var(--txt);cursor:pointer;border-radius:0}
+  .btn:hover{font-family:var(--head);background:var(--bg);color:var(--txt)}
 
-  /* ---------- sections façon ticket de caisse ---------- */
-  section{padding:80px 0 72px;border-top:2px dashed var(--line)}
-  h2{font-size:clamp(44px,8vw,112px);line-height:1.12;margin-bottom:30px}
-  .sub{color:var(--mut);margin-bottom:40px;max-width:60ch}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line)}
-  .card{border-right:2px solid var(--line);border-bottom:2px solid var(--line);padding:26px 22px 30px;transition:background .15s,color .15s}
-  .card:hover{background:var(--txt);color:var(--bg)}
-  .card:hover p{color:var(--bg)}
-  .card .n{font-family:var(--head);font-size:64px;line-height:1}
-  .card h3{margin:10px 0 8px;font-size:30px;line-height:1}
-  .card p{color:var(--mut);font-size:14px}
-  .contact{text-align:center}
-  .contact p{color:var(--mut);margin:0 auto 30px;max-width:52ch}
-  footer{padding:30px 0 50px;text-align:center;border-top:2px dashed var(--line);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
-  footer .rule{display:block;color:var(--mut);margin-bottom:12px;overflow:hidden;white-space:nowrap}
-  @media(max-width:760px){
-    nav a{margin-left:14px;font-size:17px}nav a:first-child{display:none}
-    .hero-copy{bottom:calc(21vw + 10px)}.lead{display:none}
-    .btn{font-size:18px;padding:10px 16px 8px}.hint{display:none}
-    .wordmark{font-size:22vw}
+  /* ---------- LE TICKET QUI SE DÉROULE ---------- */
+  .bande{position:relative;z-index:20;margin-top:-70px}
+  .marque{padding-top:32px}.marque img{width:var(--logo);height:auto;margin:0 auto}
+  .papier{position:relative;width:var(--papier);margin:0 auto;color:var(--ink);container-type:inline-size;
+    background:linear-gradient(90deg,#d9d8d4 0,#eceae7 3%,var(--paper) 11%,#f7f6f4 50%,var(--paper) 89%,#e9e7e4 97%,#d3d2ce 100%)}
+  /* coupe dentelée de l'imprimante, en haut et en bas */
+  .papier::before,.papier::after{content:"";position:absolute;left:0;right:0;height:9px;background:inherit;
+    -webkit-mask:conic-gradient(from -45deg at 50% 100%,#0000 0,#0000 0,#000 0 90deg,#0000 0) 50% 0/16px 9px repeat-x;
+    mask:conic-gradient(from -45deg at 50% 100%,#0000 0,#0000 0,#000 0 90deg,#0000 0) 50% 0/16px 9px repeat-x}
+  .papier::before{top:-8px}.papier::after{bottom:-8px;transform:scaleY(-1)}
+  .rouleau{display:none}
+  .js .rouleau{display:block;position:sticky;bottom:0;z-index:50;height:calc(var(--air) + 2*var(--rmax) + var(--sol));pointer-events:none}
+  .js .rouleau{overflow-x:clip}
+  .rouleau canvas{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:2}
+  /* tout ce qui n'est pas encore déroulé reste caché sous le rouleau */
+  .cache{position:absolute;left:0;right:0;top:calc(var(--air) + var(--rmax));bottom:0;background:var(--bg);pointer-events:auto}
+
+  .papier section{padding:clamp(64px,13cqw,128px) var(--pad)}
+  .papier h2,.papier h3,.total{font-family:var(--trame)}
+  .papier .box,.papier .btn{font-family:var(--head);background:transparent;color:var(--paper)}
+  .papier .btn{border-color:transparent}
+  .papier .btn:hover{border-color:var(--ink);font-family:var(--trame);background:transparent;color:var(--ink)}
+  /* cadres noirs des textes blancs : l'encre est tramée, à la même taille de point que les lettres (62 par cadratin) */
+  .papier .box,.papier .btn,h1 .inv{position:relative;isolation:isolate}
+  .papier .box::before,.papier .btn::before,h1 .inv::before{content:"";position:absolute;inset:-.02em;z-index:-1;
+    border:.16em solid transparent;border-image:url(assets/trame/cadre.png) 30 fill repeat}
+  .papier .btn::before{inset:-2px}.papier .tete .box::before{border-width:.11em} /* police plus fine, points plus fins */
+  .papier .noir .box::before,.papier .noir .btn::before,.papier .btn:hover::before{content:none}
+  h2{font-size:clamp(46px,11.4cqw,108px);line-height:1.06;letter-spacing:.002em;text-wrap:balance}
+  h2 .box{display:inline-block;padding:.07em .12em 0;line-height:1.02}
+  h3{font-size:clamp(30px,4.4cqw,42px);line-height:1.1}
+  .txt{max-width:52ch;margin-top:26px}
+  /* fond noir tramé, un point = 2 px */
+  .noir{color:#fff;position:relative;isolation:isolate}.papier .noir h2{font-family:var(--head)}
+  .noir::before{content:"";position:absolute;inset:-4px 0;z-index:-1;border:20px solid transparent;border-image:url(assets/trame/fond.png) 10 fill repeat;image-rendering:pixelated}
+  .papier .noir .box{font-family:var(--trame);background:#fff;color:var(--ink)}
+
+  .tete{text-align:center}
+  .papier .tete h2{font-family:var(--affiche);font-size:clamp(38px,13.4cqw,146px);line-height:1.16}
+  .tete .txt{margin-inline:auto;text-align:left}
+  .pleine{margin:clamp(44px,8cqw,76px) calc(var(--pad)*-1) 0}
+  .pleine img{width:100%;height:auto}
+
+  /* matériel : lignes de ticket de caisse */
+  .lignes{margin-top:44px}
+  .lignes div{display:flex;align-items:baseline;gap:12px;padding:9px 0;font-size:clamp(16px,2.3cqw,21px)}
+  .lignes div::before{content:"";order:1;flex:1;min-width:16px;border-bottom:3px dotted var(--ink);transform:translateY(-4px)}
+  .lignes dd{order:2;text-align:right}
+
+  /* toute la création tient dans la hauteur libre au-dessus du rouleau */
+  .papier .perso{min-height:calc(var(--libre) + 60px);padding-block:clamp(14px,3vh,34px) calc(clamp(14px,3vh,34px) + 60px);display:flex;flex-direction:column;scroll-margin-top:-24px}
+  .papier .perso h2{font-size:min(8.4cqw,9.5vh,88px);white-space:nowrap}
+  .atelier{flex:1;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(24px,4cqw,44px);margin:clamp(12px,2.6vh,28px) calc(var(--pad)*-1 + 24px) 0}
+  .scene-ticket{contain:size;display:grid;place-items:center}
+  .tirage{display:flex}.tirage.col{flex-direction:column}
+  .tirage canvas{display:block;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .tirage.detache canvas:first-child{transform:translate(-9px,-3px) rotate(-1.6deg)}.tirage.detache canvas:last-child{transform:translate(13px,5px) rotate(2.4deg)}
+  .tirage.col.detache canvas:first-child{transform:translate(-3px,-9px) rotate(-1.4deg)}.tirage.col.detache canvas:last-child{transform:translate(5px,13px) rotate(2deg)}
+  .reglages{display:grid;gap:14px;align-content:center}
+  fieldset{border:0;min-width:0}legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .formats,.choix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .formats label,.choix label{position:relative;cursor:pointer}
+  .formats input,.choix input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .formats span,.choix span{display:flex;align-items:center;justify-content:center;border:2px solid #fff;background:var(--ink)}
+  .choix{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .formats span,.choix span{gap:10px;height:52px;padding:2px 4px 0;font:400 18px/1.05 var(--head);text-transform:uppercase;text-align:center}.choix span{height:46px}
+  .formats svg{height:30px;width:auto;margin-top:-2px;fill:none;stroke:currentColor;stroke-width:2}.formats svg .f{fill:currentColor;stroke:none}
+
+  .formats :checked+span,.choix :checked+span,.onglets [aria-selected=true]{background:#fff;color:var(--ink)}
+  .formats :checked+span,.choix :checked+span,.onglets [aria-selected=true]{font-family:var(--trame)}
+  .onglets{display:grid;grid-template-columns:repeat(3,1fr)}
+  .onglets button{font:400 20px/1 var(--head);text-transform:uppercase;letter-spacing:.02em;min-height:46px;padding:4px 0 0;color:#fff;background:var(--ink);border:2px solid #fff;border-radius:0;cursor:pointer}
+  .onglets button+button{border-left:0}.onglets button:focus-visible{position:relative;z-index:1}
+  .volets{border:2px solid #fff;border-top:0;padding:14px;display:grid;background:var(--ink)}
+  /* les trois volets partagent la même case : la page ne saute pas d'un onglet à l'autre */
+  .volet{grid-area:1/1;display:grid;gap:10px;align-content:center}#v-texte{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}.volet[hidden]{display:grid!important;visibility:hidden}
+  .formats :focus-visible+span,.choix :focus-visible+span,.btn:focus-within{outline:3px solid #fff;outline-offset:3px}
+  .papier .noir .btn.petit{font-family:var(--trame);position:relative;overflow:hidden;font-size:20px;padding:10px 16px 7px;background:#fff;color:var(--ink);border-color:#fff}
+  .papier .noir .btn.petit:hover{font-family:var(--head);background:var(--ink);color:#fff}
+  .btn.petit input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer;font-size:0;margin:0}
+
+  .import{min-height:44px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .lien{font:inherit;color:inherit;background:var(--ink);border:0;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 4px;cursor:pointer}
+  .cadrage{display:flex;align-items:center;gap:16px;white-space:nowrap}
+  .cadrage input{flex:1;height:40px;border:0;padding:0;margin:0;background:linear-gradient(#fff,#fff) center/100% 4px no-repeat}
+  .cadrage input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:34px;background:#fff;border:5px solid var(--ink);outline:2px solid #fff}
+  .cadrage input::-moz-range-thumb{width:18px;height:26px;border-radius:0;background:#fff;border:5px solid var(--ink)}
+  [hidden]{display:none!important}
+  label{display:block}
+  input{width:100%;min-width:0;height:46px;margin-top:4px;font:400 16.5px var(--mono);color:inherit;background:transparent;border:2px solid currentColor;border-radius:0;padding:0 14px;-webkit-appearance:none;appearance:none}
+  .noir input{color-scheme:dark}.noir input[type=text],.noir input[type=date]{padding:0 8px}
+  .note:empty{display:none}.note{background:var(--ink)}
+  ::placeholder{color:inherit;opacity:.68}
+
+
+  .total{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font:400 clamp(48px,11.4cqw,108px)/1.05 var(--trame);text-transform:uppercase;margin:38px 0 30px}
+  .contact dd a{color:inherit;text-underline-offset:5px;display:inline-block;padding:6px 0}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .contact .btn{font-size:clamp(26px,4.4cqw,40px);padding:16px 20px 12px;text-align:center}
+  .fin{text-align:center;padding:0 var(--pad) 70px}
+
+  footer{padding:80px 22px 0;text-align:center}
+  footer a{color:inherit;display:inline-block;padding:10px;text-underline-offset:4px}
+
+  @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  /* ordinateur : textes et réglages plus grands */
+  @media(min-width:1000px){
+    nav a{font-size:24px;margin-left:26px}
+    .txt{font-size:22px;max-width:46ch}.fin,footer{font-size:20px}
+    .lignes div{font-size:28px}
+    .atelier{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
   }
+  @media(min-width:1000px) and (min-height:760px){
+    .reglages{gap:20px;font-size:20px}
+    .formats span{height:72px;font-size:23px}.formats svg{height:36px}.choix span{height:62px;font-size:23px}
+    .onglets button{min-height:62px;font-size:25px}
+    .volets{padding:24px 22px}.volet{gap:18px}
+    .papier .noir .btn.petit{font-size:24px;padding:13px 17px 10px}
+    .noir input[type=text],.noir input[type=date]{height:58px;font-size:18px}
+  }
+  @media(max-width:900px){.noir::before{border-width:10px;inset:-2px 0}.papier .formats svg{height:20px;flex:none;max-width:32px}}
+  @media(min-width:761px) and (max-width:900px){.papier .formats svg{display:none}}
+  @media(max-width:760px){
+    :root{--rmax:42px;--air:30px;--sol:14px}
+    html{scroll-padding-bottom:130px}
+    nav a{margin-left:8px;font-size:18px}nav a:first-child{display:none}
+    .btn{font-size:19px;padding:11px 15px 8px}
+    .logo img{height:30px}
+    .atelier{grid-template:auto minmax(170px,1fr) auto auto/minmax(0,1fr);margin:10px calc(var(--pad)*-1 + 12px) 0;gap:8px}
+    /* les formats passent au-dessus de l'aperçu */
+    .reglages{display:contents}.reglages>:first-child{order:-1}
+    .formats span,.choix span{font-size:16px;gap:7px}.papier .formats svg{height:26px}
+    .volets{padding:10px 12px}.papier .noir .btn.petit{font-size:18px}
+    .actions{grid-template-columns:1fr}
+    .lignes div{gap:8px}
+  }
+  @media(max-width:350px){
+    .papier .formats svg{height:16px}
+    .logo img{height:24px}nav a{font-size:15px;margin-left:2px;white-space:nowrap}
+    h1{font-size:34px}
+  }
+  /* écrans larges mais bas : la tagline tient sur deux lignes */
+  @media(min-width:761px) and (max-height:820px){h1 .suite{clear:none;margin-left:-.1em}}
 </style>
 </head>
 <body>
 <div class="hero">
   <div class="hero-top"><div class="wrap">
     <header>
-      <div class="logo">PIXEL <span class="box">BOOTH</span></div>
-      <nav><a href="#comment">Comment ça marche</a><a href="#atouts">Atouts</a><a href="#contact">Contact</a></nav>
+      <div class="logo"><img src="assets/logo/pixelbooth-blanc.svg" width="318" height="74" alt="Pixelbooth"></div>
+      <nav aria-label="Navigation principale"><a href="#concept">Le concept</a><a href="#ticket">Créer un ticket</a><a href="#contact">Contact</a></nav>
     </header>
   </div></div>
 
@@ -86,52 +211,75 @@
 
   <div class="hero-copy"><div class="wrap">
     <div>
-      <h1><span class="inv">Le photobooth fait par</span> <span class="box">un photographe</span></h1>
-      <p class="lead">Un vrai appareil photo, un vrai flash, un ticket imprimé sur place et un QR code pour récupérer sa photo en haute qualité.</p>
-    </div>
-    <div class="cta">
-      <a class="btn" href="#contact">Demander un devis</a>
-      <a class="btn ghost" href="#comment">Voir le principe</a>
+      <h1><span class="inv">Le seul ticket</span> <span class="inv suite">de caisse</span> <span class="box">qu'on garde</span></h1>
     </div>
   </div></div>
 
-  <div class="wordmark" aria-hidden="true">PIXEL<span class="box">BOOTH</span></div>
-  <div class="hint" aria-hidden="true">SCROLL ↕</div>
 </div>
 
-<div class="wrap">
-  <section id="comment">
-    <h2>Comment ça <span class="box">marche</span></h2>
-    <p class="sub">Quatre gestes, quelques secondes, aucun mode d'emploi à lire.</p>
-    <div class="grid">
-      <div class="card"><div class="n">01</div><h3>On touche l'écran</h3><p>Un grand écran tactile accueille les invités et les guide.</p></div>
-      <div class="card"><div class="n">02</div><h3>Le compte à rebours</h3><p>5 secondes pour se placer, avec un aperçu en direct, comme dans un miroir.</p></div>
-      <div class="card"><div class="n">03</div><h3>La photo</h3><p>Un appareil photo professionnel et un flash : la qualité d'un portrait, pas d'une webcam.</p></div>
-      <div class="card"><div class="n">04</div><h3>Le ticket</h3><p>La photo s'imprime en quelques secondes, avec un QR code pour la télécharger en couleur.</p></div>
+<main class="bande" id="bande">
+  <div class="papier" id="papier">
+
+    <div class="marque"><img src="assets/logo/pixelbooth-noir-grand.svg" width="601" height="138" alt="Pixelbooth"></div>
+
+    <section class="tete" id="concept">
+      <h2>Le photobooth n'a jamais été <span class="box">aussi simple</span></h2>
+      <p class="txt">On touche l'écran. On a cinq secondes pour regretter sa coiffure. Flash. La photo sort en noir et blanc, sur un ticket de caisse. Ni repris, ni échangé. Le QR code la redonne en couleur, au cas où il faudrait des preuves…</p>
+      <div class="pleine"><img src="assets/photos/photo-2211.webp" width="1200" height="800" alt="Deux amis très sérieux et un troisième qui surgit derrière, photo imprimée sur papier thermique"></div>
+    </section>
+
+    <div class="noir">
+    <section class="perso" id="ticket">
+      <h2>Créez votre <span class="box">futur ticket</span></h2>
+      <div class="atelier">
+        <div class="scene-ticket" id="scene-ticket" role="img" aria-label="Aperçu du ticket">
+          <div class="tirage" id="tirage"><canvas></canvas><canvas></canvas></div>
+        </div>
+        <form class="reglages" id="reglages">
+          <fieldset><legend>Format</legend><div class="formats" id="formats"></div></fieldset>
+          <div>
+            <div class="onglets" id="onglets" role="tablist" aria-label="Contenu du ticket"><button type="button" role="tab" id="o-photo" aria-controls="v-photo" aria-selected="true">Photo</button><button type="button" role="tab" id="o-texte" aria-controls="v-texte" aria-selected="false" tabindex="-1">Texte</button><button type="button" role="tab" id="o-logo" aria-controls="v-logo" aria-selected="false" tabindex="-1">Logo</button></div>
+            <div class="volets">
+              <div class="volet" role="tabpanel" id="v-photo" aria-labelledby="o-photo">
+                <div class="import"><label class="btn petit">Importer une photo<input id="i-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="lien" id="x-photo" type="button" hidden>Retirer</button></div>
+                <label class="cadrage" id="l-cadrage">Cadrage<input id="f-cadrage" aria-label="Cadrage de la photo" type="range" min="0" max="100" value="50"></label>
+              </div>
+              <div class="volet" role="tabpanel" id="v-texte" aria-labelledby="o-texte" hidden>
+                <label>Texte<input aria-label="Texte du ticket" id="f-nom" type="text" maxlength="24" placeholder="31 ans Chris" autocomplete="off"></label>
+                <label>Date<input id="f-date" type="date"></label>
+              </div>
+              <div class="volet" role="tabpanel" id="v-logo" aria-labelledby="o-logo" hidden>
+                <div class="import"><label class="btn petit">Importer un logo<input id="i-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label><button class="lien" id="x-logo" type="button">Sans logo</button></div>
+                <label class="cadrage" id="l-taille">Taille<input id="f-taille" aria-label="Taille du logo" type="range" min="25" max="100" value="60"></label>
+              </div>
+            </div>
+          </div>
+          <fieldset><legend>Entre la photo et le QR code</legend>
+            <div class="choix"><label><input type="radio" name="coupure" value="non" checked><span>Sans coupure</span></label><label><input type="radio" name="coupure" value="oui"><span>Avec coupure</span></label><label id="l-detache" hidden><input type="radio" name="coupure" value="detache"><span>Détaché</span></label></div></fieldset>
+          <p class="note" id="note" role="status"></p>
+        </form>
+      </div>
+    </section>
+
     </div>
-  </section>
 
-  <section id="atouts">
-    <h2>Pourquoi <span class="box">Pixelbooth</span></h2>
-    <p class="sub">Un photobooth pensé comme un photographe pense une soirée.</p>
-    <div class="grid">
-      <div class="card"><h3>Qualité photo</h3><p>Appareil hybride, objectif et flash externe. Les peaux et les lumières sont rendues comme sur un vrai shooting.</p></div>
-      <div class="card"><h3>Ticket personnalisé</h3><p>Votre texte, la date et l'heure sur chaque ticket. Un souvenir à glisser dans la poche.</p></div>
-      <div class="card"><h3>Photo sur téléphone</h3><p>Chaque invité scanne son QR code et télécharge sa photo en haute qualité.</p></div>
-      <div class="card"><h3>Galerie</h3><p>Une galerie de toute la soirée pour retrouver et réimprimer une photo en un geste.</p></div>
-      <div class="card"><h3>Écran personnalisé</h3><p>Votre accueil, vos couleurs, vos noms : l'écran est fait à l'image de l'événement.</p></div>
-      <div class="card"><h3>Mariages et soirées</h3><p>Mariages, anniversaires, entreprises, soirées privées.</p></div>
-    </div>
-  </section>
+    <section class="contact" id="contact">
+      <h2>Parlons de votre <span class="box">événement</span></h2>
+      <p class="txt">Un mail ou un coup de fil, et on en parle.</p>
+      <dl class="lignes">
+        <div><dt>Mail</dt><dd><a class="mail" href="mailto:teoroux86@gmail.com?subject=Devis%20Pixelbooth">teoroux86@gmail.com</a></dd></div>
+        <div><dt>Téléphone</dt><dd><a href="tel:+33607021101">06 07 02 11 01</a></dd></div>
+      </dl>
+      <p class="total"><span>Total</span><span>Sur devis</span></p>
+      <div class="actions"><a class="btn mail" href="mailto:teoroux86@gmail.com?subject=Devis%20Pixelbooth">Envoyer un mail</a><a class="btn" href="tel:+33607021101">Appeler</a></div>
+    </section>
 
-  <section id="contact" class="contact">
-    <h2>Parlons de votre <span class="box">événement</span></h2>
-    <p>Dites-moi la date, le lieu et le nombre d'invités, je vous réponds avec une proposition.</p>
-    <a class="btn" href="mailto:CONTACT@EXEMPLE.FR?subject=Devis%20Pixelbooth">Écrire un message</a>
-  </section>
+    <p class="fin">Merci de votre visite</p>
+  </div>
 
-  <footer><span class="rule" aria-hidden="true">* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *</span>Pixelbooth – photobooth conçu par un photographe<br>Merci de votre visite</footer>
-</div>
+  <footer><a href="#">Revenir en haut</a></footer>
+  <div class="rouleau" id="rouleau" aria-hidden="true"><canvas></canvas><div class="cache"></div></div>
+</main>
 <script>
 (() => {
   const IMGS = [1,2,3,4,5,6,7].map(n => `assets/tickets/ticket-${String(n).padStart(2,'0')}.jpg`);
@@ -214,6 +362,274 @@
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+})();
+</script>
+<script>
+// ---------- Le rouleau : il reste en bas de l'écran et déroule le ticket au fil du scroll ----------
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // le ticket s'affiche alors entier
+  const root = document.documentElement; root.classList.add('js');
+  const papier = document.getElementById('papier'), rouleau = document.getElementById('rouleau');
+  const cv = rouleau.querySelector('canvas'), g = cv.getContext('2d');
+  const TUBE = 11, MARGE = 26;
+  let W, R, AIR, MOTIF, dpr, dos, tube, vu = null;
+
+  const texture = (h, dessine) => {
+    const c = document.createElement('canvas'); c.width = W * dpr; c.height = h * dpr;
+    const x = c.getContext('2d'); x.scale(dpr, dpr); dessine(x, h); return c;
+  };
+  const taille = () => {
+    const s = getComputedStyle(root);
+    AIR = parseFloat(s.getPropertyValue('--air')); R = rouleau.querySelector('.cache').offsetTop - AIR;
+    MOTIF = Math.max(116, Math.round(R * 2.3)); dpr = Math.min(2, devicePixelRatio || 1); W = Math.round(papier.clientWidth) + 6;
+    const cw = W + MARGE * 2, ch = rouleau.clientHeight;
+    cv.width = cw * dpr; cv.height = ch * dpr; cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+    // le dos du papier, avec la marque imprimée en gris : c'est elle qui montre la rotation
+    dos = texture(MOTIF, (x, h) => {
+      x.fillStyle = '#f6f5f3'; x.fillRect(0, 0, W, h);
+      x.fillStyle = '#c9c7c3'; x.font = '34px Anton, Impact, sans-serif'; x.textBaseline = 'middle';
+      const pas = x.measureText('PIXELBOOTH').width + 46;
+      for (let l = 0; l < 2; l++) for (let i = -1; i * pas < W + pas; i++) x.fillText('PIXELBOOTH', i * pas + (l ? pas / 2 : 0), h * (.25 + l * .5));
+    });
+    tube = texture(70, (x, h) => {
+      x.fillStyle = '#a3a19d'; x.fillRect(0, 0, W, h); x.strokeStyle = '#7d7b78'; x.lineWidth = 2;
+      for (let i = -1; i * 140 < W + 140; i++) { x.beginPath(); x.moveTo(i * 140, 0); x.lineTo(i * 140 + 140, h); x.stroke(); }
+    });
+    vu = null; dessine();
+  };
+
+  const dessine = () => {
+    const pr = papier.getBoundingClientRect(), rr = rouleau.getBoundingClientRect();
+    if (rr.top > innerHeight || rr.bottom < 0) return;
+    const axe = rr.top + AIR + R, deroule = axe - pr.top;         // longueur de papier déjà posée
+    if (vu === deroule) return; vu = deroule;
+    const p = Math.min(1, Math.max(0, deroule / pr.height));
+    const r = Math.sqrt(TUBE * TUBE + (R * R - TUBE * TUBE) * (1 - p));
+    const y0 = AIR + R, fini = p >= 1, tex = fini ? tube : dos, mod = fini ? 70 : MOTIF;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    if (!fini) { // ombre du rouleau sur le papier posé
+      const o = g.createLinearGradient(0, y0 - r - AIR * .9, 0, y0 - r);
+      o.addColorStop(0, 'rgba(0,0,0,0)'); o.addColorStop(1, 'rgba(0,0,0,.34)');
+      g.fillStyle = o; g.fillRect(MARGE + 3, y0 - r - AIR * .9, W - 6, AIR * .9 + 2);
+    }
+    // chaque ligne de l'écran prend sa bande de papier sur le cylindre
+    for (let y = -r; y < r; y++) {
+      let v = (r * Math.asin(Math.max(-1, Math.min(1, y / r))) - deroule) % mod; if (v < 0) v += mod;
+      g.drawImage(tex, 0, Math.min(v * dpr, tex.height - dpr), tex.width, dpr, MARGE, y0 + y, W, 1.6);
+    }
+    const s = g.createLinearGradient(0, y0 - r, 0, y0 + r + 1);
+    [[0, .5], [.1, .22], [.32, 0], [.5, .06], [.75, .42], [1, .86]].forEach(([t, a]) => s.addColorStop(t, `rgba(0,0,0,${a})`));
+    g.fillStyle = s; g.fillRect(MARGE, y0 - r - 1, W, 2 * r + 3);
+  };
+
+  let prevu = false;
+  const bouge = () => { if (!prevu) { prevu = true; requestAnimationFrame(() => { prevu = false; dessine(); }); } };
+  addEventListener('scroll', bouge, { passive: true });
+  new ResizeObserver(taille).observe(papier);
+  if (document.fonts) document.fonts.load('34px Anton').then(taille);
+  taille();
+})();
+
+// ---------- Créateur de ticket : tout est dessiné point par point, comme le fait l'imprimante ----------
+const ticket = (() => {
+  const $ = id => document.getElementById(id), INK = 11, ENCRE = '#0b0b0b', PAPIER = [242, 241, 238];
+  const QR = '1fd08e7f,10558541,174bd05d,1757085d,1744725d,10429341,1fd5557f,105c00,16ec8f4b,168a9ff1,fec95f6,ab92681,1dc54e2c,d3d72c7,7b8ef7,1e0a5122,1b4f64ba,51865ae,15cce5f4,5a9e904,deeddfc,1a1d1f,1fda4b5a,1051c51b,174309f4,1753b639,17550025,1049b55a,1fd7874a'.split(',').map(l => parseInt(l, 16).toString(2).padStart(29, '0'));
+  // icônes : f = photo, le reste = texte et QR code
+  const FORMATS = {
+    original: { nom: 'Original', large: 440, ico: [44, 20, '<path class="f" d="M3 3h25v14H3z"/><path d="M33 10h6v6h-6z"/>'] },
+    vertical: { nom: 'Vertical', large: 230, ico: [28, 34, '<path class="f" d="M3 3h22v15H3z"/><path d="M4 22h8v8H4zM17 21v10M22 21v10"/>'] },
+    compact: { nom: 'Compact', large: 230, ico: [28, 32, '<path class="f" d="M3 3h22v15H3z"/><path d="M17 22h7v7h-7zM4 25h9"/>'] }
+  };
+  const etat = { format: 'original', coupure: false, photo: null, logo: null, zoneLogo: true, taille: .6, cadrage: .5, nom: '', date: '' };
+  const exemple = { src: 'assets/photos/photo-0151.webp' }; // déjà imprimée : on la pose telle quelle
+
+  const charge = src => new Promise((ok, non) => { const im = new Image(); im.onload = () => ok(im); im.onerror = non; im.src = src; });
+  const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
+
+  // niveaux de gris -> points noirs, par diffusion d'erreur
+  const trame = (g, w, h, bruit) => {
+    const on = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const d = y % 2 ? -1 : 1;
+      for (let k = 0, x = d > 0 ? 0 : w - 1; k < w; k++, x += d) {
+        const i = y * w + x, b = g[i] > .5 + (Math.random() - .5) * bruit ? 1 : 0, e = g[i] - b;
+        on[i] = 1 - b;
+        if (x + d >= 0 && x + d < w) g[i + d] += e * 7 / 16;
+        if (y + 1 < h) { g[i + w] += e * 5 / 16; if (x - d >= 0 && x - d < w) g[i + w - d] += e * 3 / 16; if (x + d >= 0 && x + d < w) g[i + w + d] += e / 16; }
+      }
+    }
+    return on;
+  };
+  // l'encre bave un peu sur le papier thermique : les points se fondent dans les gris, comme sur les vrais tickets
+  const encre = (on, gris) => gris.map((v, i) => (on[i] ? 0 : .72) + v * .28);
+  const cachePhoto = new Map();
+  const photoTramee = (im, w, h) => {
+    const cle = im.src + w + 'x' + h + etat.cadrage; if (cachePhoto.has(cle)) return cachePhoto.get(cle);
+    const [c, x] = toile(w, h), iw = im.naturalWidth, ih = im.naturalHeight, z = Math.max(w / iw, h / ih), sw = w / z, sh = h / z;
+    x.imageSmoothingQuality = 'high'; x.drawImage(im, (iw - sw) * etat.cadrage, (ih - sh) * etat.cadrage, sw, sh, 0, 0, w, h);
+    const p = x.getImageData(0, 0, w, h).data, n = w * h, g = new Float32Array(n), hist = new Uint32Array(256);
+    for (let i = 0; i < n; i++) { const v = p[i * 4] * .3 + p[i * 4 + 1] * .59 + p[i * 4 + 2] * .11; g[i] = v; hist[v | 0]++; }
+    let lo = 0, hi = 255, s = 0; while (lo < 254 && (s += hist[lo]) < n * .01) lo++; s = 0; while (hi > lo + 1 && (s += hist[hi]) < n * .01) hi--;
+    const base = g.map(v => Math.min(1, Math.max(0, (v - lo) / (hi - lo)))), o = new Float32Array(n);
+    for (let y = 0; y < h; y++) for (let k = 0; k < w; k++) { // un peu de netteté, sinon les visages se perdent dans les points
+      const i = y * w + k, a = base[y ? i - w : i], b = base[y < h - 1 ? i + w : i], l = base[k ? i - 1 : i], r = base[k < w - 1 ? i + 1 : i];
+      const v = base[i] * .65 + base[i] * base[i] * (3 - 2 * base[i]) * .35; // contraste du flash
+      o[i] = Math.min(1, Math.max(0, v + .55 * (base[i] - (a + b + l + r) / 4))) * .97 + .02;
+    }
+    const g2 = im.imprimee ? base : encre(trame(o.slice(), w, h, .5), o);
+    if (cachePhoto.size > 12) cachePhoto.clear(); cachePhoto.set(cle, g2); return g2;
+  };
+  const logoTrame = (im, w, h) => {
+    const [, x] = toile(w, h); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h);
+    const p = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h); let vide = 0, plein = 0, lum = 0;
+    for (let i = 0; i < g.length; i++) { const a = p[i * 4 + 3] / 255, v = (p[i * 4] * .3 + p[i * 4 + 1] * .59 + p[i * 4 + 2] * .11) / 255; vide += a < .1; plein += a; lum += v * a; g[i] = v; }
+    const inverse = vide > g.length * .05 && lum / plein > .8;  // logo blanc sur fond transparent : on l'imprime en noir
+    for (let i = 0; i < g.length; i++) { const a = p[i * 4 + 3] / 255, v = inverse ? 1 - g[i] : g[i]; g[i] = Math.min(1, Math.max(0, (v * a + 1 - a - .5) * 1.25 + .5)); }
+    return encre(trame(g.slice(), w, h, .1), g);
+  };
+
+  const lignes = (t, n) => { const l = ['']; for (let m of t.split(/\s+/)) { while (m.length > n) { l.push(m.slice(0, n)); m = m.slice(n); } const f = l[l.length - 1]; if (!f) l[l.length - 1] = m; else if ((f + ' ' + m).length <= n) l[l.length - 1] = f + ' ' + m; else l.push(m); } return l.filter(Boolean).slice(0, 3); };
+  const nom = () => (etat.nom || '31 ans Chris').toUpperCase(), date = () => (etat.date || '05/12/2026') + ' 01:51';
+
+  // taille du logo en points : une part de la plus grande taille qui tient dans la zone
+  const tailleLogo = (w, hmax) => {
+    if (!etat.zoneLogo) return null;
+    const lw = etat.logo ? etat.logo.naturalWidth || 300 : 300, lh = etat.logo ? etat.logo.naturalHeight || 150 : 130, z = Math.min(w / lw, hmax / lh) * etat.taille;
+    return [Math.max(6, Math.round(lw * z)), Math.max(6, Math.round(lh * z))];
+  };
+  let placeLogo = null; // le logo est posé à la fin, à la définition de la photo
+
+  // contenu du talon : logo, texte, date, QR code. Renvoie la hauteur ; ne dessine que si g est fourni
+  const pile = (g, x, y, w, centre, logo, q) => {
+    const y0 = y, cx = l => centre ? x + Math.floor((w - l) / 2) : x;
+    if (logo) { if (g) { placeLogo = [cx(logo[0]), y, ...logo]; etat.logo || cadreLogo(g, ...placeLogo); } y += logo[1] + 8; }
+    const gros = nom().length * 14 <= w ? 2 : 1, ls = lignes(nom(), Math.floor(w / (7 * gros)));
+    for (const l of ls) { g && texte(g, l, cx(l.length * 7 * gros), y, gros); y += 11 * gros + 2; }
+    const d = gros > 1 && w >= 224 ? 2 : 1; y += d; g && texte(g, date(), cx(112 * d), y, d); y += 11 * d + 2;
+    if (q) { y += 5; g && qr(g, cx(29 * q), y, q); y += 29 * q; }
+    return y - y0;
+  };
+  const texte = (g, t, x, y, k) => { g.fillStyle = ENCRE; g.font = 11 * k + 'px "Departure Mono", monospace'; g.textBaseline = 'alphabetic'; g.fillText(t, x, y + 9 * k); };
+  // les carrés du QR code tombent sur des pixels entiers, pour rester nets
+  const qr = (g, x, y, q) => { const S = g.getTransform().a, a = v => Math.round(v * S) / S; g.fillStyle = ENCRE; QR.forEach((l, j) => { for (let i = 0; i < 29; i++) if (l[i] === '1') { const X = a(x + i * q), Y = a(y + j * q); g.fillRect(X, Y, a(x + (i + 1) * q) - X, a(y + (j + 1) * q) - Y); } }); };
+  const points = (g, o, w, h, x, y) => { const d = g.createImageData(w, h); for (let i = 0; i < o.length; i++) { for (let c = 0; c < 3; c++) d.data[i * 4 + c] = INK + (PAPIER[c] - INK) * o[i]; d.data[i * 4 + 3] = 255; } g.putImageData(d, x, y); };
+  const cadreLogo = (g, x, y, w, h) => {
+    g.fillStyle = ENCRE;
+    for (let i = 0; i < w; i += 6) { g.fillRect(x + i, y, 3, 1); g.fillRect(x + i, y + h - 1, 3, 1); }
+    for (let j = 0; j < h; j += 6) { g.fillRect(x, y + j, 1, 3); g.fillRect(x + w - 1, y + j, 1, 3); }
+    const t = w > 78 ? 'VOTRE LOGO' : 'LOGO'; if (w > 34 && h > 14) texte(g, t, x + Math.floor((w - t.length * 7) / 2), y + Math.floor(h / 2) - 6, 1);
+  };
+
+  // talon du ticket d'origine : logo, texte et QR code alignés à gauche, dans une bande de b points sur H
+  const talon = (b, H, qmax, centre) => {
+    const iw = b - 20; let hm = H * .46, logo = tailleLogo(iw, hm), q = qmax;
+    const haut = () => pile(null, 0, 0, iw, false, logo, q);
+    while (q > 2 && (29 * q > iw || haut() > H - 16)) q--;
+    while (logo && hm > 12 && haut() > H - 14) logo = tailleLogo(iw, hm -= 4);
+    const h = haut();
+    return g => pile(g, 10, centre ? Math.round((H - h) / 2) : H - 9 - h, iw, false, logo, q);
+  };
+
+  // plan d'un format pour une largeur W en points : taille des deux parties et place des photos
+  const plan = (f, W) => {
+    const m = 6;
+    if (f === 'original') {
+      const H = Math.round(W / 2.2), b = Math.round(W * .35), a = W - b;
+      return { ligne: true, A: [a, H], B: [b, H], photo: [m, m, a - 2 * m, H - 2 * m], talon: talon(b, H, 4) };
+    }
+    const pw = W - 2 * m, ph = Math.round(pw * 2 / 3), photo = [m, m, pw, ph], a = ph + 2 * m;
+    if (f === 'vertical') { // le talon d'origine, tourné d'un quart de tour sous la photo
+      const b = Math.max(132, Math.round(W * .46));
+      return { A: [W, a], B: [W, b], photo, tourne: true, talon: talon(b, W, 7, true) };
+    }
+    const q = W >= 380 ? 4 : W >= 270 ? 3 : 2, c = 29 * q, iw = W - c - 30, hl = tailleLogo(iw, W * .3), h = pile(null, 0, 0, iw, false, hl, 0), H = Math.max(h, c) + 18;
+    return { A: [W, a], B: [W, H], photo, talon: g => { pile(g, 10, Math.round((H - h) / 2), iw, false, hl, 0); qr(g, W - 10 - c, Math.round((H - c) / 2), q); } };
+  };
+
+  const scene = $('scene-ticket'), tirage = $('tirage'), [ca, cb] = tirage.querySelectorAll('canvas');
+  const dessine = () => {
+    const F = FORMATS[etat.format], d = devicePixelRatio || 1, aw = scene.clientWidth - 8, ah = scene.clientHeight - (tirage.classList.contains('detache') ? 46 : innerWidth <= 760 ? 20 : 34);
+    if (aw < 50 || ah < 50) return;
+    const P = plan(etat.format, F.large), l = P.ligne ? 0 : 1; // l : le sens dans lequel les deux parties se suivent
+    const echelle = () => Math.min(aw / (l ? P.A[0] : P.A[0] + P.B[0]), ah / (l ? P.A[1] + P.B[1] : P.A[1]));
+    // la coupe s'ajoute au papier : une fois détachée, la photo garde le même cadre blanc sur ses quatre côtés
+    const fente = etat.coupure ? 3.5 / echelle() : 0; P.A[l] += fente; P.B[l] += fente;
+    const ech = echelle(), S = ech * d * (d < 2 ? 2 : 1), px = v => Math.round(v * S); // sur un écran simple, on dessine deux fois plus fin
+    const im0 = etat.photo || exemple.im;
+    [[ca, P.A], [cb, P.B]].forEach(([c, taille], k) => {
+      const tourne = k && P.tourne, [w, h] = tourne ? [taille[1], taille[0]] : taille;
+      const [e, g] = toile(px(w), px(h)); g.fillStyle = `rgb(${PAPIER})`; g.fillRect(0, 0, e.width, e.height);
+      if (k) {
+        const dx = P.ligne || tourne ? fente : 0, dy = P.ligne || tourne ? 0 : fente;
+        placeLogo = null; g.setTransform(S, 0, 0, S, px(dx), px(dy)); P.talon(g); g.setTransform(1, 0, 0, 1, 0, 0);
+        if (etat.logo && placeLogo) { const [x, y, w, h] = placeLogo; points(g, logoTrame(etat.logo, px(w), px(h)), px(w), px(h), px(x + dx), px(y + dy)); }
+      } else if (im0) { const [x, y, w, h] = P.photo.map(px); points(g, photoTramee(im0, w, h), w, h, x, y); }
+      c.width = px(taille[0]); c.height = px(taille[1]); c.style.width = taille[0] * ech + 'px'; c.style.height = taille[1] * ech + 'px';
+      const x = c.getContext('2d'), cw = c.width, ch = c.height;
+      if (tourne) { x.translate(cw, 0); x.rotate(Math.PI / 2); }
+      x.drawImage(e, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);
+      if (fente) { // coupe nette sur toute la largeur, sauf un point au milieu qui tient les deux parties
+        const t = px(fente), L = l ? cw : ch, m = Math.round((L - 9 * S / ech) / 2), o = k ? 0 : (l ? ch : cw) - t;
+        [0, L - m].forEach(s => l ? x.clearRect(s, o, m, t) : x.clearRect(o, s, t, m));
+      }
+    });
+    tirage.classList.toggle('col', !P.ligne);
+    scene.setAttribute('aria-label', `Aperçu du ticket, format ${F.nom.toLowerCase()}, ${etat.coupure ? 'avec' : 'sans'} coupure, texte ${nom()}, ${date()}`);
+  };
+  let prevu = 0; const maj = () => { cancelAnimationFrame(prevu); prevu = requestAnimationFrame(dessine); };
+
+  $('formats').innerHTML = Object.entries(FORMATS).map(([k, f]) => `<label><input type="radio" name="format" value="${k}"${k === etat.format ? ' checked' : ''}><span><svg viewBox="0 0 ${f.ico[0]} ${f.ico[1]}" width="${f.ico[0]}" height="${f.ico[1]}" aria-hidden="true"><rect x="1" y="1" width="${f.ico[0] - 2}" height="${f.ico[1] - 2}"/>${f.ico[2]}</svg>${f.nom}</span></label>`).join('');
+  $('formats').addEventListener('change', e => { etat.format = e.target.value; maj(); });
+  document.querySelectorAll('[name=coupure]').forEach(r => r.addEventListener('change', () => { etat.coupure = r.value !== 'non'; $('l-detache').hidden = !etat.coupure; tirage.classList.toggle('detache', r.value === 'detache'); maj(); }));
+  $('f-nom').addEventListener('input', e => { etat.nom = e.target.value.trim(); maj(); });
+  $('f-cadrage').addEventListener('input', e => { etat.cadrage = e.target.value / 100; maj(); });
+
+  $('f-taille').addEventListener('input', e => { etat.taille = e.target.value / 100; maj(); });
+
+  const onglets = [...$('onglets').children];
+  const onglet = o => onglets.forEach(b => { const ici = b === o; b.setAttribute('aria-selected', ici); b.tabIndex = ici ? 0 : -1; $(b.getAttribute('aria-controls')).hidden = !ici; });
+  $('onglets').addEventListener('click', e => { const o = e.target.closest('button'); o && onglet(o); });
+  $('onglets').addEventListener('keydown', e => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
+    e.preventDefault(); e.stopPropagation(); const o = onglets[(onglets.indexOf(e.target) + d + 3) % 3]; onglet(o); o.focus();
+  });
+
+  const note = t => { $('note').textContent = t; };
+  const ouvre = async f => { const u = URL.createObjectURL(f); try { return await charge(u); } catch (e) { URL.revokeObjectURL(u); throw e; } };
+  const libere = im => im && im.src.startsWith('blob:') && URL.revokeObjectURL(im.src);
+  const posePhoto = im => { libere(etat.photo); etat.photo = im; cachePhoto.clear(); $('x-photo').hidden = !im; note(''); maj(); };
+  $('i-photo').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { posePhoto(await ouvre(f)); } catch { note("Cette photo ne s'ouvre pas. Essayez un fichier JPG ou PNG."); }
+  });
+  $('x-photo').addEventListener('click', () => { posePhoto(null); $('i-photo').focus({ preventScroll: true }); });
+  const boutonLogo = () => { $('x-logo').textContent = etat.logo ? 'Retirer' : etat.zoneLogo ? 'Sans logo' : 'Avec logo'; $('l-taille').hidden = !etat.zoneLogo; };
+  $('i-logo').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { const im = await ouvre(f); libere(etat.logo); etat.logo = im; etat.zoneLogo = true; note(''); } catch { note("Ce logo ne s'ouvre pas. Essayez un fichier PNG, JPG ou SVG."); }
+    boutonLogo(); maj();
+  });
+  $('x-logo').addEventListener('click', () => { if (etat.logo) { libere(etat.logo); etat.logo = null; } else etat.zoneLogo = !etat.zoneLogo; boutonLogo(); maj(); });
+  $('reglages').addEventListener('submit', e => e.preventDefault());
+
+  let large = 0; new ResizeObserver(() => { const l = scene.clientWidth + '|' + scene.clientHeight; if (l !== large) { large = l; maj(); } }).observe(scene);
+  charge(exemple.src).then(im => { im.imprimee = true; exemple.im = im; maj(); }, () => {});
+  if (document.fonts) document.fonts.load('11px "Departure Mono"').then(maj);
+  return { etat, maj, formats: FORMATS };
+})();
+
+// ---------- Contact : le mail reprend le ticket créé, s'il y en a un ----------
+(() => {
+  let cree = false; document.getElementById('reglages').addEventListener('input', () => { cree = true; });
+  document.getElementById('f-date').addEventListener('input', e => { ticket.etat.date = e.target.value.split('-').reverse().join('/'); ticket.maj(); });
+  document.querySelectorAll('.mail').forEach(a => a.addEventListener('click', () => {
+    if (!cree) return;
+    const t = ticket.etat, l = ['Bonjour,', '', 'Voici le ticket que j\'ai créé sur votre site :', `Format ${ticket.formats[t.format].nom.toLowerCase()}, ${t.coupure ? 'avec' : 'sans'} coupure`];
+    if (t.nom) l.push('Texte : ' + t.nom);
+    if (t.date) l.push('Date : ' + t.date);
+    if (t.logo) l.push('Logo : à joindre à ce mail');
+    a.href = a.href.split('&body=')[0] + '&body=' + encodeURIComponent(l.join('\r\n') + '\r\n\r\n');
+  }));
 })();
 </script>
 </body>
