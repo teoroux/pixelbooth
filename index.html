@@ -17,9 +17,12 @@
   :root{--bg:#000;--txt:#fff;--paper:#f2f1ee;--ink:#0b0b0b;--ink2:#4a4a48;
     --head:"Anton","Impact","Arial Narrow",sans-serif;--trame:"Pixelbooth Trame",var(--head);--affiche:"Pixelbooth Affiche",var(--trame);--mono:"Departure Mono","Courier New",monospace;
     --rmax:clamp(42px,8.4vh,76px);--air:44px;--sol:26px;--pad:clamp(20px,6cqw,60px);
+    /* papier et logo noir visibles dès l'accueil, au-dessus du rouleau */
+    --papier:min(100vw - 28px,max(1040px,62vw),1240px);--logo:min(var(--papier) - 2*clamp(12px,3vw,40px),88vh);
+    --debut:calc(var(--logo)/4.4 + 62px + 2*var(--rmax) + var(--sol));
     /* hauteur libre au-dessus du rouleau */
     --libre:calc(100vh - 2*var(--rmax) - var(--air) - var(--sol))}
-  @supports(height:1svh){:root{--libre:calc(100svh - 2*var(--rmax) - var(--air) - var(--sol))}}
+  @supports(height:1svh){:root{--logo:min(var(--papier) - 2*clamp(12px,3vw,40px),88svh);--libre:calc(100svh - 2*var(--rmax) - var(--air) - var(--sol))}}
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-padding:24px 0 200px;-webkit-text-size-adjust:100%}
   body{background:var(--bg);color:var(--txt);font:16.5px/1.6 var(--mono);font-synthesis:none;overflow-x:clip}
@@ -27,7 +30,7 @@
   .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
   /* encadré, texte en défonce */
   .box{font-family:var(--trame);background:var(--txt);color:var(--bg);padding:.05em .14em 0}
-  h1,h2,h3,.logo,nav a,.btn,.wordmark{font-family:var(--head);font-weight:400;text-transform:uppercase}
+  h1,h2,h3,.logo,nav a,.btn{font-family:var(--head);font-weight:400;text-transform:uppercase}
   :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 
   /* ---------- HERO : spirale de tickets ---------- */
@@ -35,32 +38,26 @@
   .logo img{height:36px;width:auto}
   nav a{color:var(--txt);text-decoration:none;margin-left:20px;font-size:20px;letter-spacing:.02em;padding:8px 5px 6px}
   nav a:hover{font-family:var(--trame);background:var(--txt);color:var(--bg)}
-  .hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;
+  /* l'accueil s'arrête un peu sous le bord du ticket, qui le recouvre */
+  .hero{--sous:70px;position:relative;height:calc(100vh - var(--debut) + var(--sous));height:calc(100svh - var(--debut) + var(--sous));min-height:360px;overflow:hidden;
     background:radial-gradient(110% 80% at 50% 38%,#161616 0%,#050505 60%,#000 100%)}
   .hero-top{position:absolute;inset:0 0 auto 0;z-index:40}
   .spiral{position:absolute;inset:0;z-index:10;pointer-events:none}
   .tk{position:absolute;left:0;top:0;width:var(--tw,300px);aspect-ratio:2.2/1;will-change:transform,opacity;opacity:0;
     background:#f3f1ec;box-shadow:0 18px 40px rgba(0,0,0,.7),0 2px 6px rgba(0,0,0,.5)}
   .tk img{width:100%;height:100%;object-fit:cover;display:block}
-  .hero-copy{position:absolute;left:0;right:0;bottom:calc(21.2vw + 32px);z-index:30}
-  .hero-copy .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
-  h1{font-size:clamp(38px,4.6vw,70px);line-height:1;letter-spacing:.005em}
-  h1 span{display:block;width:max-content;padding:.14em .16em .08em}
-  .lead{font-size:16.5px;margin:0;padding:12px 11px 0;max-width:50ch;background:var(--bg)}
-  .cta{flex-shrink:0;display:flex;gap:10px}
-  .wordmark{position:absolute;left:0;right:0;bottom:14px;z-index:20;pointer-events:none}
-  .wordmark img{width:92vw;height:auto;margin:0 auto}
-  /* les tickets s'éteignent avant le logo, pour qu'il reste lisible */
-  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(21.2vw + 190px);z-index:15;pointer-events:none;
-    background:linear-gradient(to top,#000 calc(21.2vw + 14px),rgba(0,0,0,.7) calc(21.2vw + 70px),rgba(0,0,0,0))}
+  .hero-copy{position:absolute;left:0;right:0;bottom:calc(var(--sous) + 30px);z-index:30}
+  h1{font-size:clamp(40px,min(5vw,9vh),76px);line-height:1;letter-spacing:.005em}
+  h1 span{display:block;float:left;clear:left;width:max-content;padding:.14em .16em .08em}
+  .lead{font-size:16.5px;margin:0;padding:12px 11px 0;max-width:54ch;clear:left;width:fit-content;background:var(--bg)}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--sous) + 60px);z-index:15;pointer-events:none;background:linear-gradient(to top,#000 20%,rgba(0,0,0,0))}
   .btn{font-family:var(--trame);display:inline-block;background:var(--txt);color:var(--bg);font-size:22px;line-height:1.4;letter-spacing:.02em;padding:12px 22px 10px;text-decoration:none;border:2px solid var(--txt);cursor:pointer;border-radius:0}
   .btn:hover{font-family:var(--head);background:var(--bg);color:var(--txt)}
-  .btn.ghost{font-family:var(--head);background:var(--bg);color:var(--txt)}
-  .btn.ghost:hover{font-family:var(--trame);background:var(--txt);color:var(--bg)}
 
   /* ---------- LE TICKET QUI SE DÉROULE ---------- */
-  .bande{position:relative;padding-top:9vh}
-  .papier{position:relative;width:min(100% - 28px,max(1040px,62vw),1240px);margin:0 auto;color:var(--ink);container-type:inline-size;
+  .bande{position:relative;z-index:20;margin-top:-70px}
+  .marque{padding-top:32px}.marque img{width:var(--logo);height:auto;margin:0 auto}
+  .papier{position:relative;width:var(--papier);margin:0 auto;color:var(--ink);container-type:inline-size;
     background:linear-gradient(90deg,#d9d8d4 0,#eceae7 3%,var(--paper) 11%,#f7f6f4 50%,var(--paper) 89%,#e9e7e4 97%,#d3d2ce 100%)}
   /* coupe dentelée de l'imprimante, en haut et en bas */
   .papier::before,.papier::after{content:"";position:absolute;left:0;right:0;height:9px;background:inherit;
@@ -149,7 +146,8 @@
   .scan .qr{width:100%;height:auto}
   .legende{color:var(--ink2);margin-top:14px}
 
-  .soiree{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);gap:34px 14px;margin:52px calc(var(--pad)*-1) 0;padding:0 14px}
+  .papier .galerie{padding-top:0}.galerie .txt{margin-top:0}
+  .soiree{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);gap:34px 14px;margin:34px calc(var(--pad)*-1) 0;padding:0 14px}
   .soiree li{grid-column:span 2}
   .soiree li:nth-child(-n+2){grid-column:span 3}
   .soiree li:nth-child(n+6){grid-column:span 3}
@@ -178,9 +176,9 @@
     :root{--rmax:42px;--air:30px;--sol:14px}
     html{scroll-padding-bottom:130px}
     nav a{margin-left:8px;font-size:18px}nav a:first-child{display:none}
-    .hero-copy{bottom:calc(21.2vw + 30px)}.lead{display:none}
+    .lead{font-size:15px;line-height:1.5}
     .btn{font-size:19px;padding:11px 15px 8px}
-    .wordmark{bottom:12px}.logo img{height:30px}
+    .logo img{height:30px}
     .atelier{grid-template-columns:minmax(0,1fr);margin:28px calc(var(--pad)*-1 + 12px) 0;gap:20px}
     /* les formats restent au-dessus de l'aperçu, qui change de hauteur */
     .reglages{display:contents}.reglages>:first-child{order:-1}
@@ -194,7 +192,12 @@
     .actions{grid-template-columns:1fr}
     .lignes div{gap:8px}
   }
-  @media(max-width:350px){.btn{font-size:17px;padding-inline:11px}}
+  @media(max-width:350px){
+    .logo img{height:24px}nav a{font-size:15px;margin-left:2px;white-space:nowrap}
+    h1{font-size:34px}.lead{font-size:14px;line-height:1.4}
+  }
+  /* écrans larges mais bas : la tagline tient sur deux lignes */
+  @media(min-width:761px) and (max-height:820px){h1 .suite{clear:none;margin-left:-.1em}.lead{max-width:74ch}}
 </style>
 </head>
 <body>
@@ -211,20 +214,17 @@
 
   <div class="hero-copy"><div class="wrap">
     <div>
-      <h1><span class="inv">Le photobooth</span> <span class="inv">fait par</span> <span class="box">un photographe</span></h1>
-      <p class="lead">Cinq secondes pour trouver la pose, un flash, et votre tête sort sur un ticket.</p>
-    </div>
-    <div class="cta">
-      <a class="btn" href="#contact">Demander un devis</a>
-      <a class="btn ghost" href="#ticket">Créer un ticket</a>
+      <h1><span class="inv">Le seul ticket</span> <span class="inv suite">de caisse</span> <span class="box">qu'on garde</span></h1>
+      <p class="lead">Un photobooth conçu par un photographe. Vos invités posent, et leur photo s'imprime en noir et blanc sur un ticket.</p>
     </div>
   </div></div>
 
-  <div class="wordmark" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="assets/logo/pixelbooth-blanc.svg"><img src="assets/logo/pixelbooth-blanc-grand.svg" width="601" height="138" alt=""></picture></div>
 </div>
 
 <main class="bande" id="bande">
   <div class="papier" id="papier">
+
+    <div class="marque"><img src="assets/logo/pixelbooth-noir-grand.svg" width="601" height="138" alt="Pixelbooth"></div>
 
     <section class="tete" id="concept">
       <h2>On pose. Ça flashe. <span class="box">Ça s'imprime.</span></h2>
@@ -266,18 +266,6 @@
       </div>
     </section>
 
-    <section class="materiel">
-      <h2>Un appareil photo, <span class="box">pas une webcam</span></h2>
-      <p class="txt">Les peaux et les lumières sont rendues comme sur un vrai shooting.</p>
-      <dl class="lignes">
-        <div><dt>Appareil</dt><dd>hybride</dd></div>
-        <div><dt>Lumière</dt><dd>flash externe</dd></div>
-        <div><dt>Écran</dt><dd>tactile</dd></div>
-        <div><dt>Ticket</dt><dd>noir et blanc</dd></div>
-        <div><dt>Téléchargement</dt><dd>en couleur</dd></div>
-      </dl>
-    </section>
-
     <section class="scan">
       <div><svg class="qr" viewBox="0 0 29 29" aria-hidden="true"><use href="#qr"/></svg><p class="legende">QR code d'exemple : il ouvre ce site.</p></div>
       <div>
@@ -286,10 +274,9 @@
       </div>
     </section>
 
-    <section>
-      <h2>Toute la soirée dans <span class="box">la galerie</span></h2>
-      <p class="txt">On y retrouve une photo et on la réimprime en un geste. Voici les 31 ans de Chris, de 20:53 à 01:51.</p>
-      <ol class="soiree">
+    <section class="galerie">
+      <p class="txt">Une soirée en sept tickets : les 31 ans de Chris, de 20:53 à 01:51.</p>
+      <ol class="soiree" aria-label="Photos des 31 ans de Chris">
         <li><img src="assets/photos/photo-2053.webp" width="1200" height="800" loading="lazy" alt="Un baiser sur la joue"><time datetime="2026-12-04T20:53">20:53</time></li>
         <li><img src="assets/photos/photo-2145-640.webp" width="640" height="427" loading="lazy" alt="Cinq amis qui posent ensemble"><time datetime="2026-12-04T21:45">21:45</time></li>
         <li><img src="assets/photos/photo-2211-640.webp" width="640" height="427" loading="lazy" alt="Trois amis, dont un qui surgit derrière"><time datetime="2026-12-04T22:11">22:11</time></li>
