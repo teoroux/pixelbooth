@@ -103,12 +103,12 @@
   .lignes dd{order:2;text-align:right}
 
   /* toute la création tient dans la hauteur libre au-dessus du rouleau */
-  .papier .perso{min-height:var(--libre);padding-block:clamp(14px,3vh,34px);display:flex;flex-direction:column;scroll-margin-top:-24px}
+  .papier .perso{min-height:calc(var(--libre) + 60px);padding-block:clamp(14px,3vh,34px) calc(clamp(14px,3vh,34px) + 60px);display:flex;flex-direction:column;scroll-margin-top:-24px}
   .papier .perso h2{font-size:min(8.4cqw,9.5vh,88px);white-space:nowrap}
   .atelier{flex:1;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(24px,4cqw,44px);margin:clamp(12px,2.6vh,28px) calc(var(--pad)*-1 + 24px) 0}
   .scene-ticket{contain:size;display:grid;place-items:center}
   .tirage{display:flex}.tirage.col{flex-direction:column}
-  .tirage canvas{display:block;image-rendering:pixelated;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .tirage canvas{display:block;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
   .tirage.detache canvas:first-child{transform:translate(-9px,-3px) rotate(-1.6deg)}.tirage.detache canvas:last-child{transform:translate(13px,5px) rotate(2.4deg)}
   .tirage.col.detache canvas:first-child{transform:translate(-3px,-9px) rotate(-1.4deg)}.tirage.col.detache canvas:last-child{transform:translate(5px,13px) rotate(2deg)}
   .reglages{display:grid;gap:14px;align-content:center}
@@ -117,6 +117,7 @@
   .formats label,.choix label{position:relative;cursor:pointer}
   .formats input,.choix input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
   .formats span,.choix span{display:flex;align-items:center;justify-content:center;border:2px solid #fff;background:var(--ink)}
+  .choix{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
   .formats span,.choix span{gap:10px;height:52px;padding:2px 4px 0;font:400 18px/1.05 var(--head);text-transform:uppercase;text-align:center}.choix span{height:46px}
   .formats svg{height:30px;width:auto;margin-top:-2px;fill:none;stroke:currentColor;stroke-width:2}.formats svg .f{fill:currentColor;stroke:none}
 
@@ -127,7 +128,7 @@
   .onglets button+button{border-left:0}.onglets button:focus-visible{position:relative;z-index:1}
   .volets{border:2px solid #fff;border-top:0;padding:14px;display:grid;background:var(--ink)}
   /* les trois volets partagent la même case : la page ne saute pas d'un onglet à l'autre */
-  .volet{grid-area:1/1;display:grid;gap:10px;align-content:center}#v-texte{grid-template-columns:repeat(2,minmax(0,1fr))}.volet[hidden]{display:grid!important;visibility:hidden}
+  .volet{grid-area:1/1;display:grid;gap:10px;align-content:center}#v-texte{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}.volet[hidden]{display:grid!important;visibility:hidden}
   .formats :focus-visible+span,.choix :focus-visible+span,.btn:focus-within{outline:3px solid #fff;outline-offset:3px}
   .papier .noir .btn.petit{font-family:var(--trame);position:relative;overflow:hidden;font-size:20px;padding:10px 16px 7px;background:#fff;color:var(--ink);border-color:#fff}
   .papier .noir .btn.petit:hover{font-family:var(--head);background:var(--ink);color:#fff}
@@ -142,18 +143,10 @@
   [hidden]{display:none!important}
   label{display:block}
   input{width:100%;min-width:0;height:46px;margin-top:4px;font:400 16.5px var(--mono);color:inherit;background:transparent;border:2px solid currentColor;border-radius:0;padding:0 14px;-webkit-appearance:none;appearance:none}
-  .noir input{color-scheme:dark}.noir input[type=text],.noir input[type=date]{padding:0 10px}
+  .noir input{color-scheme:dark}.noir input[type=text],.noir input[type=date]{padding:0 8px}
   .note:empty{display:none}.note{background:var(--ink)}
   ::placeholder{color:inherit;opacity:.68}
 
-  .papier .pour{padding-top:clamp(40px,7cqw,80px)}
-  .pour{padding-inline:0!important;text-align:center;overflow:hidden}
-  .pour h2{font-size:clamp(46px,11.4cqw,108px)}
-  .pour ul{list-style:none;margin-top:18px;font-family:var(--head);text-transform:uppercase;line-height:1.16;white-space:nowrap}
-  .pour li{padding-top:.05em}
-  .pour li:nth-child(even){font-family:var(--affiche);background:#fff;color:var(--ink)}
-  .pour li:nth-child(1){font-size:26.4cqw}.pour li:nth-child(2){font-size:17cqw}
-  .pour li:nth-child(3){font-size:15.4cqw}.pour li:nth-child(4){font-size:11.2cqw}
 
   .total{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font:400 clamp(48px,11.4cqw,108px)/1.05 var(--trame);text-transform:uppercase;margin:38px 0 30px}
   .contact dd a{color:inherit;text-underline-offset:5px;display:inline-block;padding:6px 0}
@@ -165,6 +158,21 @@
   footer a{color:inherit;display:inline-block;padding:10px;text-underline-offset:4px}
 
   @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  /* ordinateur : textes et réglages plus grands */
+  @media(min-width:1000px){
+    nav a{font-size:24px;margin-left:26px}
+    .txt{font-size:22px;max-width:46ch}.fin,footer{font-size:20px}
+    .lignes div{font-size:28px}
+    .atelier{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  }
+  @media(min-width:1000px) and (min-height:760px){
+    .reglages{gap:20px;font-size:20px}
+    .formats span{height:72px;font-size:23px}.formats svg{height:36px}.choix span{height:62px;font-size:23px}
+    .onglets button{min-height:62px;font-size:25px}
+    .volets{padding:24px 22px}.volet{gap:18px}
+    .papier .noir .btn.petit{font-size:24px;padding:13px 17px 10px}
+    .noir input[type=text],.noir input[type=date]{height:58px;font-size:18px}
+  }
   @media(max-width:900px){.noir::before{border-width:10px;inset:-2px 0}.papier .formats svg{height:20px;flex:none;max-width:32px}}
   @media(min-width:761px) and (max-width:900px){.papier .formats svg{display:none}}
   @media(max-width:760px){
@@ -247,16 +255,12 @@
             </div>
           </div>
           <fieldset><legend>Entre la photo et le QR code</legend>
-            <div class="choix"><label><input type="radio" name="coupure" value="non" checked><span>Sans coupure</span></label><label><input type="radio" name="coupure" value="oui"><span>Avec coupure</span></label><label><input type="radio" name="coupure" value="detache"><span>Détaché</span></label></div></fieldset>
+            <div class="choix"><label><input type="radio" name="coupure" value="non" checked><span>Sans coupure</span></label><label><input type="radio" name="coupure" value="oui"><span>Avec coupure</span></label><label id="l-detache" hidden><input type="radio" name="coupure" value="detache"><span>Détaché</span></label></div></fieldset>
           <p class="note" id="note" role="status"></p>
         </form>
       </div>
     </section>
 
-    <section class="pour">
-      <h2>Pour vos</h2>
-      <ul><li>Mariages</li><li>Anniversaires</li><li>Soirées privées</li><li>Soirées d'entreprise</li></ul>
-    </section>
     </div>
 
     <section class="contact" id="contact">
@@ -428,13 +432,13 @@
 
 // ---------- Créateur de ticket : tout est dessiné point par point, comme le fait l'imprimante ----------
 const ticket = (() => {
-  const $ = id => document.getElementById(id), INK = 11, PAPIER = [242, 241, 238];
+  const $ = id => document.getElementById(id), INK = 11, ENCRE = '#0b0b0b', PAPIER = [242, 241, 238];
   const QR = '1fd08e7f,10558541,174bd05d,1757085d,1744725d,10429341,1fd5557f,105c00,16ec8f4b,168a9ff1,fec95f6,ab92681,1dc54e2c,d3d72c7,7b8ef7,1e0a5122,1b4f64ba,51865ae,15cce5f4,5a9e904,deeddfc,1a1d1f,1fda4b5a,1051c51b,174309f4,1753b639,17550025,1049b55a,1fd7874a'.split(',').map(l => parseInt(l, 16).toString(2).padStart(29, '0'));
   // icônes : f = photo, le reste = texte et QR code
   const FORMATS = {
-    original: { nom: 'Original', min: 430, max: 760, ico: [44, 20, '<path class="f" d="M3 3h25v14H3z"/><path d="M33 10h6v6h-6z"/>'] },
-    vertical: { nom: 'Vertical', min: 200, max: 440, ico: [28, 34, '<path class="f" d="M3 3h22v15H3z"/><path d="M4 22h8v8H4zM17 21v10M22 21v10"/>'] },
-    compact: { nom: 'Compact', min: 200, max: 440, ico: [28, 32, '<path class="f" d="M3 3h22v15H3z"/><path d="M17 22h7v7h-7zM4 25h9"/>'] }
+    original: { nom: 'Original', large: 440, ico: [44, 20, '<path class="f" d="M3 3h25v14H3z"/><path d="M33 10h6v6h-6z"/>'] },
+    vertical: { nom: 'Vertical', large: 230, ico: [28, 34, '<path class="f" d="M3 3h22v15H3z"/><path d="M4 22h8v8H4zM17 21v10M22 21v10"/>'] },
+    compact: { nom: 'Compact', large: 230, ico: [28, 32, '<path class="f" d="M3 3h22v15H3z"/><path d="M17 22h7v7h-7zM4 25h9"/>'] }
   };
   const etat = { format: 'original', coupure: false, photo: null, logo: null, zoneLogo: true, taille: .6, cadrage: .5, nom: '', date: '' };
   const exemple = { src: 'assets/photos/photo-0151.webp' }; // déjà imprimée : on la pose telle quelle
@@ -505,11 +509,12 @@ const ticket = (() => {
     if (q) { y += 5; g && qr(g, cx(29 * q), y, q); y += 29 * q; }
     return y - y0;
   };
-  const texte = (g, t, x, y, k) => { g.fillStyle = '#000'; g.font = 11 * k + 'px "Departure Mono", monospace'; g.textBaseline = 'alphabetic'; g.fillText(t, x, y + 9 * k); };
-  const qr = (g, x, y, q) => { g.fillStyle = '#000'; QR.forEach((l, j) => { for (let i = 0; i < 29; i++) if (l[i] === '1') g.fillRect(x + i * q, y + j * q, q, q); }); };
+  const texte = (g, t, x, y, k) => { g.fillStyle = ENCRE; g.font = 11 * k + 'px "Departure Mono", monospace'; g.textBaseline = 'alphabetic'; g.fillText(t, x, y + 9 * k); };
+  // les carrés du QR code tombent sur des pixels entiers, pour rester nets
+  const qr = (g, x, y, q) => { const S = g.getTransform().a, a = v => Math.round(v * S) / S; g.fillStyle = ENCRE; QR.forEach((l, j) => { for (let i = 0; i < 29; i++) if (l[i] === '1') { const X = a(x + i * q), Y = a(y + j * q); g.fillRect(X, Y, a(x + (i + 1) * q) - X, a(y + (j + 1) * q) - Y); } }); };
   const points = (g, o, w, h, x, y) => { const d = g.createImageData(w, h); for (let i = 0; i < o.length; i++) { for (let c = 0; c < 3; c++) d.data[i * 4 + c] = INK + (PAPIER[c] - INK) * o[i]; d.data[i * 4 + 3] = 255; } g.putImageData(d, x, y); };
   const cadreLogo = (g, x, y, w, h) => {
-    g.fillStyle = '#000';
+    g.fillStyle = ENCRE;
     for (let i = 0; i < w; i += 6) { g.fillRect(x + i, y, 3, 1); g.fillRect(x + i, y + h - 1, 3, 1); }
     for (let j = 0; j < h; j += 6) { g.fillRect(x, y + j, 1, 3); g.fillRect(x + w - 1, y + j, 1, 3); }
     const t = w > 78 ? 'VOTRE LOGO' : 'LOGO'; if (w > 34 && h > 14) texte(g, t, x + Math.floor((w - t.length * 7) / 2), y + Math.floor(h / 2) - 6, 1);
@@ -529,8 +534,8 @@ const ticket = (() => {
   const plan = (f, W) => {
     const m = 6;
     if (f === 'original') {
-      const H = Math.round(W / 2.2), b = Math.max(132, Math.round(W * .33)), a = W - b;
-      return { ligne: true, A: [a, H], B: [b, H], photo: [m, m, a - m - 2, H - 2 * m], talon: talon(b, H, 4) };
+      const H = Math.round(W / 2.2), b = Math.round(W * .35), a = W - b;
+      return { ligne: true, A: [a, H], B: [b, H], photo: [m, m, a - 2 * m, H - 2 * m], talon: talon(b, H, 4) };
     }
     const pw = W - 2 * m, ph = Math.round(pw * 2 / 3), photo = [m, m, pw, ph], a = ph + 2 * m;
     if (f === 'vertical') { // le talon d'origine, tourné d'un quart de tour sous la photo
@@ -543,41 +548,30 @@ const ticket = (() => {
 
   const scene = $('scene-ticket'), tirage = $('tirage'), [ca, cb] = tirage.querySelectorAll('canvas');
   const dessine = () => {
-    const F = FORMATS[etat.format], d = devicePixelRatio || 1, aw = (scene.clientWidth - 8) * d, ah = (scene.clientHeight - (tirage.classList.contains('detache') ? 46 : innerWidth <= 760 ? 20 : 34)) * d;
+    const F = FORMATS[etat.format], d = devicePixelRatio || 1, aw = scene.clientWidth - 8, ah = scene.clientHeight - (tirage.classList.contains('detache') ? 46 : innerWidth <= 760 ? 20 : 34);
     if (aw < 50 || ah < 50) return;
-    // un point = un nombre entier de pixels de l'écran, pour une trame nette
-    let n = 1, W = F.min, P;
-    for (let k = 8; k >= 1; k--) {
-      let w = Math.min(F.max, Math.floor(aw / k)); if (w < F.min) continue;
-      const haut = w => { const p = plan(etat.format, w); return p.ligne ? p.A[1] : p.A[1] + p.B[1]; };
-      while (w > F.min && haut(w) > ah / k) w -= 2;
-      if (haut(w) <= ah / k) { n = k; W = w; break; }
-    }
-    P = plan(etat.format, W);
-    let ech = n / d; const tot = P.ligne ? [W, P.A[1]] : [W, P.A[1] + P.B[1]];
-    ech = Math.min(ech, aw / d / tot[0], ah / d / tot[1]); // très petit écran : on réduit au lieu de couper
+    const P = plan(etat.format, F.large), l = P.ligne ? 0 : 1; // l : le sens dans lequel les deux parties se suivent
+    const echelle = () => Math.min(aw / (l ? P.A[0] : P.A[0] + P.B[0]), ah / (l ? P.A[1] + P.B[1] : P.A[1]));
+    // la coupe s'ajoute au papier : une fois détachée, la photo garde le même cadre blanc sur ses quatre côtés
+    const fente = etat.coupure ? 3.5 / echelle() : 0; P.A[l] += fente; P.B[l] += fente;
+    const ech = echelle(), S = ech * d * (d < 2 ? 2 : 1), px = v => Math.round(v * S); // sur un écran simple, on dessine deux fois plus fin
     const im0 = etat.photo || exemple.im;
-    // la photo et le logo ont K fois plus de points que le texte, assez pour approcher la finesse des vrais tickets
-    let K = 1; while ((K % n && n % K) || P.photo[2] * K < 620) K++;
     [[ca, P.A], [cb, P.B]].forEach(([c, taille], k) => {
       const tourne = k && P.tourne, [w, h] = tourne ? [taille[1], taille[0]] : taille;
-      const [t, g] = toile(w, h); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
-      if (k) { placeLogo = null; P.talon(g); }
-      const im = g.getImageData(0, 0, w, h), p = im.data;
-      for (let i = 0; i < p.length; i += 4) { const e = p[i] < 150; p[i] = e ? INK : PAPIER[0]; p[i + 1] = e ? INK : PAPIER[1]; p[i + 2] = e ? INK : PAPIER[2]; }
-      g.putImageData(im, 0, 0);
-      const [e, f] = toile(w * K, h * K); f.imageSmoothingEnabled = false; f.drawImage(t, 0, 0, w * K, h * K);
-      if (!k) { if (im0) { const [x, y, w, h] = P.photo.map(v => v * K); points(f, photoTramee(im0, w, h), w, h, x, y); } }
-      else if (etat.logo && placeLogo) { const [x, y, w, h] = placeLogo.map(v => v * K); points(f, logoTrame(etat.logo, w, h), w, h, x, y); }
-      c.width = taille[0] * K; c.height = taille[1] * K; c.style.width = taille[0] * ech + 'px'; c.style.height = taille[1] * ech + 'px';
+      const [e, g] = toile(px(w), px(h)); g.fillStyle = `rgb(${PAPIER})`; g.fillRect(0, 0, e.width, e.height);
+      if (k) {
+        const dx = P.ligne || tourne ? fente : 0, dy = P.ligne || tourne ? 0 : fente;
+        placeLogo = null; g.setTransform(S, 0, 0, S, px(dx), px(dy)); P.talon(g); g.setTransform(1, 0, 0, 1, 0, 0);
+        if (etat.logo && placeLogo) { const [x, y, w, h] = placeLogo; points(g, logoTrame(etat.logo, px(w), px(h)), px(w), px(h), px(x + dx), px(y + dy)); }
+      } else if (im0) { const [x, y, w, h] = P.photo.map(px); points(g, photoTramee(im0, w, h), w, h, x, y); }
+      c.width = px(taille[0]); c.height = px(taille[1]); c.style.width = taille[0] * ech + 'px'; c.style.height = taille[1] * ech + 'px';
       const x = c.getContext('2d'), cw = c.width, ch = c.height;
       if (tourne) { x.translate(cw, 0); x.rotate(Math.PI / 2); }
       x.drawImage(e, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);
-      if (etat.coupure) { // coupe nette sur toute la largeur, sauf un point au milieu qui tient les deux parties
-        const t = Math.max(1, Math.round(3 * K / ech)), L = P.ligne ? ch : cw, m = Math.round((L - 9 * K / ech) / 2), o = k ? 0 : (P.ligne ? cw : ch) - t;
-        [0, L - m].forEach(s => P.ligne ? x.clearRect(o, s, t, m) : x.clearRect(s, o, m, t));
+      if (fente) { // coupe nette sur toute la largeur, sauf un point au milieu qui tient les deux parties
+        const t = px(fente), L = l ? cw : ch, m = Math.round((L - 9 * S / ech) / 2), o = k ? 0 : (l ? ch : cw) - t;
+        [0, L - m].forEach(s => l ? x.clearRect(s, o, m, t) : x.clearRect(o, s, t, m));
       }
-      c.style.imageRendering = K > n ? 'auto' : 'pixelated';
     });
     tirage.classList.toggle('col', !P.ligne);
     scene.setAttribute('aria-label', `Aperçu du ticket, format ${F.nom.toLowerCase()}, ${etat.coupure ? 'avec' : 'sans'} coupure, texte ${nom()}, ${date()}`);
@@ -586,7 +580,7 @@ const ticket = (() => {
 
   $('formats').innerHTML = Object.entries(FORMATS).map(([k, f]) => `<label><input type="radio" name="format" value="${k}"${k === etat.format ? ' checked' : ''}><span><svg viewBox="0 0 ${f.ico[0]} ${f.ico[1]}" width="${f.ico[0]}" height="${f.ico[1]}" aria-hidden="true"><rect x="1" y="1" width="${f.ico[0] - 2}" height="${f.ico[1] - 2}"/>${f.ico[2]}</svg>${f.nom}</span></label>`).join('');
   $('formats').addEventListener('change', e => { etat.format = e.target.value; maj(); });
-  document.querySelectorAll('[name=coupure]').forEach(r => r.addEventListener('change', () => { etat.coupure = r.value !== 'non'; tirage.classList.toggle('detache', r.value === 'detache'); maj(); }));
+  document.querySelectorAll('[name=coupure]').forEach(r => r.addEventListener('change', () => { etat.coupure = r.value !== 'non'; $('l-detache').hidden = !etat.coupure; tirage.classList.toggle('detache', r.value === 'detache'); maj(); }));
   $('f-nom').addEventListener('input', e => { etat.nom = e.target.value.trim(); maj(); });
   $('f-cadrage').addEventListener('input', e => { etat.cadrage = e.target.value / 100; maj(); });
 
@@ -609,7 +603,7 @@ const ticket = (() => {
     try { posePhoto(await ouvre(f)); } catch { note("Cette photo ne s'ouvre pas. Essayez un fichier JPG ou PNG."); }
   });
   $('x-photo').addEventListener('click', () => { posePhoto(null); $('i-photo').focus({ preventScroll: true }); });
-  const boutonLogo = () => { $('x-logo').textContent = etat.logo ? 'Retirer' : etat.zoneLogo ? 'Sans logo' : 'Remettre la zone'; $('l-taille').hidden = !etat.zoneLogo; };
+  const boutonLogo = () => { $('x-logo').textContent = etat.logo ? 'Retirer' : etat.zoneLogo ? 'Sans logo' : 'Avec logo'; $('l-taille').hidden = !etat.zoneLogo; };
   $('i-logo').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try { const im = await ouvre(f); libere(etat.logo); etat.logo = im; etat.zoneLogo = true; note(''); } catch { note("Ce logo ne s'ouvre pas. Essayez un fichier PNG, JPG ou SVG."); }
